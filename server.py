@@ -12,7 +12,7 @@ REC = os.path.join(BASE, 'recordings')
 DATA = os.path.join(BASE, 'data')
 DBP = os.path.join(DATA, 'voicelab.db')
 HOST = '127.0.0.1'
-PORT = int(os.environ.get('VOICELAB_PORT', '8765'))
+PORT = int(os.environ.get('VOICELAB_PORT', '8742'))
 SETTING_KEYS = {'low', 'high', 'res', 'gate', 'boost', 'goal', 'sound', 'unlockAll', 'theme', 'secs'}
 SAFE_NAME = re.compile(r'^[\w.\-]+$')
 mimetypes.add_type('audio/wav', '.wav'); mimetypes.add_type('audio/webm', '.webm'); mimetypes.add_type('audio/ogg', '.ogg')

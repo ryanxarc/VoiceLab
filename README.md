@@ -10,7 +10,7 @@ Everything runs on your own computer. Nothing is uploaded anywhere.
     ./start.sh      # starts the local server and opens the app in a new browser window
     ./stop.sh       # stops the server
 
-Needs only `python3` (standard library, no installs). Open http://localhost:8765 if the window does not appear.
+Needs only `python3` (standard library, no installs). Open http://localhost:8742 if the window does not appear.
 Use another browser with `VOICELAB_BROWSER="google-chrome --new-window" ./start.sh`.
 Use another port with `VOICELAB_PORT=9000 ./start.sh`.
 
