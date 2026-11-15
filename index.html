@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voicelab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><span class="mark" id="logoMark"></span><span>Voicelab</span></div>
+    <nav id="nav"></nav>
+  </aside>
+  <header class="top">
+    <div class="chip fire" id="chStreak"></div>
+    <div class="chip xp" id="chXp"></div>
+    <div class="ring" id="goalRing" title="Daily goal"><span id="goalTxt"></span></div>
+    <button class="iconbtn" id="btnSound" aria-label="Toggle sound"></button>
+  </header>
+  <main>
+    <section class="view" id="v-path"></section>
+
+    <section class="view" id="v-live" hidden>
+      <div class="live-head">
+        <header style="margin:0"><h1>Live scope</h1><p class="sub">Talk or hum. The glowing dot is your voice right now.</p></header>
+        <div class="live-actions">
+          <button class="btn" id="btnMic">Start listening</button>
+          <button class="btn pink" id="btnRec" disabled>Record</button>
+        </div>
+      </div>
+      <div id="micWarn" class="warn" hidden></div>
+      <div class="panel scope-panel"><canvas id="liveScope"></canvas><div class="idle" id="scopeIdle"><div>Press <b>Start listening</b> and say something.<br>Your zone is shaded pink.</div></div></div>
+      <div class="readouts">
+        <div class="read"><small>Pitch</small><div class="big"><span id="rHz">–</span><em id="rNote"></em></div><span class="zonechip" id="rZone">quiet</span></div>
+        <div class="read"><small>Resonance (estimate)</small><div class="big"><span id="rRes">–</span></div><div class="gauge"><i id="gRes"></i><b id="gResT"></b></div></div>
+        <div class="read"><small>Mic level</small><div class="big"><span id="rVol">–</span></div><div class="gauge"><i id="gVol"></i></div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Pitch and resonance</h3><canvas id="resMap"></canvas><p class="mini">The pink box is where you want to land. Resonance is a rough estimate, so compare yourself on the same vowel rather than trusting the exact number.</p></div>
+        <div class="panel"><h3>Recording</h3>
+          <div class="stats" id="sessStats"></div>
+          <canvas id="sessGraph"></canvas>
+          <div class="sess-ctl"><button class="btn ghost sm" id="btnPlay" disabled>Play back</button><span class="mini" id="sessTime" style="margin:0">Press Record to capture a take.</span></div>
+        </div>
+      </div>
+      <div class="legend"><span style="--c:#f5a9b8">In your zone</span><span style="--c:#ffffff">Gray area</span><span style="--c:#5bcefa">Below zone</span><span style="--c:#ff7a90">Above zone</span></div>
+    </section>
+
+    <section class="view" id="v-warm" hidden>
+      <header><h1>Warm-ups</h1><p class="sub">Each one animates what your throat and mouth should be doing. Hover or tap the parts to see what they do.</p></header>
+      <div class="cards" id="wuCards"></div>
+    </section>
+
+    <section class="view" id="v-me" hidden></section>
+  </main>
+</div>
+
+<!-- lesson modal -->
+<div class="modal" id="lm" hidden>
+  <div class="m-top"><button class="iconbtn" id="lmClose" aria-label="Close lesson"></button><div class="bar"><i id="lmBar"></i></div></div>
+  <div class="m-body" id="lmBody"></div>
+</div>
+
+<!-- warmup modal -->
+<div class="modal" id="wu" hidden>
+  <div class="m-top"><button class="iconbtn" id="wuClose" aria-label="Close warm-up"></button><h3 id="wuTitle" style="flex:1"></h3></div>
+  <div class="m-body">
+    <div class="wu-grid" id="wuGrid">
+      <div>
+        <div class="facecard" id="faceCard"><svg id="face" viewBox="0 0 420 440" role="img" aria-label="Side view of the head and throat"></svg></div>
+        <div class="partchips" id="partChips"></div>
+      </div>
+      <div class="wu-info">
+        <div class="dots" id="wuDots"></div>
+        <div class="stepno" id="wuNo"></div>
+        <h2 id="wuHead"></h2>
+        <p class="say" id="wuSay"></p>
+        <div class="pacerbox" id="pacerBox" hidden><div id="pacer"><span id="pacerLbl">Breathe</span></div></div>
+        <div class="tipline" id="wuTip"></div>
+        <div class="timer" id="wuTime"></div>
+        <div class="foot" style="justify-content:flex-start">
+          <button class="btn ghost sm" id="wuPrev">Back</button>
+          <button class="btn sm" id="wuPause" style="box-shadow:0 4px 0 var(--blue-d)">Pause</button>
+          <button class="btn ghost sm" id="wuNext">Next</button>
+        </div>
+        <p class="mini">Keep everything easy. If your throat hurts or your voice goes hoarse, stop and rest.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tip"></div><div id="toast"></div><canvas id="confetti"></canvas>
+
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/live.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/warmups.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
