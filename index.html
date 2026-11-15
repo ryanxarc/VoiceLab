@@ -46,6 +46,10 @@
           <div class="sess-ctl"><button class="btn ghost sm" id="btnPlay" disabled>Play back</button><span class="mini" id="sessTime" style="margin:0">Press Record to capture a take.</span></div>
         </div>
       </div>
+      <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">My recordings</h3><span class="mini" id="libCount" style="margin:0"></span></div>
+        <div id="libTrendWrap" hidden><p class="mini" style="margin:0 0 6px">Time in your zone, take by take</p><canvas id="libTrend" style="height:150px"></canvas></div>
+        <div id="lib"></div>
+        <p class="mini">Takes are saved in this browser on this computer. Clearing your browser data deletes them, so use Download to keep one.</p></div>
       <div class="legend"><span style="--c:#f5a9b8">In your zone</span><span style="--c:#ffffff">Gray area</span><span style="--c:#5bcefa">Below zone</span><span style="--c:#ff7a90">Above zone</span></div>
     </section>
 
@@ -98,6 +102,7 @@
 <script src="js/audio.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/live.js"></script>
+<script src="js/library.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/warmups.js"></script>
 <script src="js/profile.js"></script>

@@ -46,7 +46,8 @@ async function stopRec(){
   Rec.on=false; if(Rec.unsub)Rec.unsub(); clearInterval(Rec.stats); $('#btnRec').textContent='Record'; $('#btnRec').classList.remove('rec'); if(!Mic.on)$('#btnRec').disabled=true;
   renderSessStats(); const b=await Mic.stopRec();
   if(b){ Rec.blob=b; Rec.audio=new Audio(URL.createObjectURL(b)); Rec.audio.onended=()=>{$('#btnPlay').textContent='Play back';Rec.seek=null}; $('#btnPlay').disabled=false; }
-  $('#sessTime').textContent=Rec.frames.length?'Take saved: '+Rec.dur.toFixed(1)+'s. Click the graph to jump around.':'Nothing was recorded.';
   const s=sessStats(Rec.frames); st.secs+=s.vt; save();
+  if(b&&Rec.frames.length&&Rec.dur>=1){ await saveTake(b,Rec.frames,Rec.dur,s); $('#sessTime').textContent='Saved to My recordings below ('+Rec.dur.toFixed(1)+'s). Click the graph to jump around.'; }
+  else $('#sessTime').textContent=Rec.frames.length?'Too short to save (under 1 second).':'Nothing was recorded.';
 }
 

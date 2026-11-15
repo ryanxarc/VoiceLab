@@ -3,7 +3,7 @@
 const NAV=[['path','Path','map'],['live','Live','pulse'],['warm','Warm-ups','wind'],['me','Profile','user']];
 function show(v){
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v); $$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  liveActive=v==='live'; if(liveActive)liveLoop(); if(v==='path')renderPath(); if(v==='me')renderMe();
+  liveActive=v==='live'; if(liveActive){liveLoop();renderLibrary();} if(v==='path')renderPath(); if(v==='me')renderMe();
   if(v!=='live'&&!Rec.on&&Mic.on&&!LM.run){ /* keep mic only if user started it */ if(!liveWanted)Mic.stop(); }
   scrollTo(0,0); try{history.replaceState(null,'','#'+v)}catch(e){}
 }
@@ -20,3 +20,4 @@ function boot(){
   const h=location.hash.slice(1); show(['path','live','warm','me'].includes(h)?h:'path');
 }
 boot();
+Lib.open().then(()=>renderLibrary());
