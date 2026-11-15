@@ -45,7 +45,7 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
       await this.ctx.resume();
       const src=this.ctx.createMediaStreamSource(this.stream);
       this.an=this.ctx.createAnalyser(); this.an.fftSize=4096; this.an.smoothingTimeConstant=0;
-      src.connect(this.an); this.buf=new Float32Array(4096);
+      this.gain=this.ctx.createGain(); this.gain.gain.value=st.boost; src.connect(this.gain); this.gain.connect(this.an); this.buf=new Float32Array(4096); this.peak=0; this.t0=now();
     }catch(e){ try{this.stream.getTracks().forEach(t=>t.stop())}catch(_){} this.stream=null; micError(e); return false; }
     this.on=true; this.lastProc=now(); this.hist=[]; this.med=[]; this.res=null;
     const loop=()=>{ if(!this.on) return; requestAnimationFrame(loop); const t=now(); if(t-this.lastProc<0.027) return; const dt=Math.min(t-this.lastProc,0.1); this.lastProc=t; this.proc(t,dt); };
@@ -58,7 +58,7 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
   },
   proc(t,dt){
     this.an.getFloatTimeDomainData(this.buf); const x=this.buf;
-    let s=0; for(let i=0;i<x.length;i+=2)s+=x[i]*x[i]; const rms=Math.sqrt(s/(x.length/2)); this.vol=rms;
+    let s=0; for(let i=0;i<x.length;i+=2)s+=x[i]*x[i]; const rms=Math.sqrt(s/(x.length/2)); this.vol=rms; this.peak=Math.max(this.peak,rms/(st.boost||1));
     let f=0,cl=0; if(rms>st.gate){const r=yin(x,this.ctx.sampleRate);f=r.f;cl=r.clarity}
     const voiced=rms>st.gate&&cl>0.72&&f>=70&&f<=520;
     if(voiced){ this.med.push(f); if(this.med.length>5)this.med.shift(); this.lastVoice=t; }

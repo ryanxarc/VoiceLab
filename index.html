@@ -36,7 +36,7 @@
       <div class="readouts">
         <div class="read"><small>Pitch</small><div class="big"><span id="rHz">–</span><em id="rNote"></em></div><span class="zonechip" id="rZone">quiet</span></div>
         <div class="read"><small>Resonance (estimate)</small><div class="big"><span id="rRes">–</span></div><div class="gauge"><i id="gRes"></i><b id="gResT"></b></div></div>
-        <div class="read"><small>Mic level</small><div class="big"><span id="rVol">–</span></div><div class="gauge"><i id="gVol"></i></div></div>
+        <div class="read"><small>Mic level</small><div class="big"><span id="rVol">–</span></div><div class="gauge"><i id="gVol"></i></div><label class="mini" for="inBoost" style="display:flex;gap:8px;align-items:center;margin-top:10px">Boost <input type="range" id="inBoost" min="1" max="40" style="width:100%"><b id="boostV"></b></label></div>
       </div>
       <div class="grid2">
         <div class="panel"><h3>Pitch and resonance</h3><canvas id="resMap"></canvas><p class="mini">The pink box is where you want to land. Resonance is a rough estimate, so compare yourself on the same vowel rather than trusting the exact number.</p></div>

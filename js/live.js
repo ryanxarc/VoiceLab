@@ -21,12 +21,14 @@ function liveLoop(){
     $('#rHz').textContent=v?Math.round(v.f):'–'; $('#rNote').textContent=v?noteName(v.f):''; const zc=$('#rZone'); zc.textContent=ZN[z]; zc.className='zonechip '+z;
     $('#rRes').textContent=v&&v.res!=null?Math.round(v.res):'–'; $('#gRes').style.width=(v&&v.res!=null?v.res:0)+'%'; $('#gResT').style.left=st.res+'%';
     const lv=clamp(Math.log10(Mic.vol*200+1)/Math.log10(200)*100,0,100); $('#gVol').style.width=lv+'%'; $('#rVol').textContent=Mic.vol>st.gate?'OK':'quiet';
+    if(t-Mic.t0>2.5&&Mic.peak<0.0004){ const w=$('#micWarn'); w.textContent='The mic is open but hearing almost nothing. In your system sound settings, check that the right input device is selected, not muted, and its level moves when you talk. Then press Stop listening and Start listening again.'; w.hidden=false; } else if(Mic.peak>=0.0004&&$('#micWarn').textContent.startsWith('The mic is open')) $('#micWarn').hidden=true;
   }
   if(Rec.on){ Rec.dur=t-Rec.t0; $('#sessTime').textContent='Recording… '+Rec.dur.toFixed(1)+'s'; }
   drawSession($('#sessGraph'),Rec,Rec.audio&&!Rec.audio.paused?Rec.audio.currentTime:(Rec.seek??null));
 }
 function wireLive(){
   $('#gResT').style.left=st.res+'%';
+  $('#inBoost').value=st.boost; $('#boostV').textContent=st.boost+'x'; $('#inBoost').oninput=e=>{st.boost=+e.target.value; $('#boostV').textContent=st.boost+'x'; if(Mic.gain)Mic.gain.gain.value=st.boost; save()};
   $('#btnMic').onclick=async()=>{ if(Mic.on){ if(Rec.on)await stopRec(); Mic.stop(); liveWanted=false; } else { liveWanted=true; await Mic.start(); } };
   $('#btnRec').onclick=()=>Rec.on?stopRec():startRec();
   $('#btnPlay').onclick=()=>{ if(!Rec.audio)return; if(Rec.audio.paused){Rec.audio.play();$('#btnPlay').textContent='Pause'}else{Rec.audio.pause();$('#btnPlay').textContent='Play back'} };

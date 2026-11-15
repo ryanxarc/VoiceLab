@@ -35,7 +35,7 @@ const icon=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="font-size:${s}
 
 /* ---------- state ---------- */
 const KEY='voicelab.v1';
-const DEF={low:165,high:255,res:55,gate:0.012,goal:50,sound:true,unlockAll:false,xp:0,streak:0,best:0,lastDay:'',xpDay:{},prog:{},secs:0};
+const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,xp:0,streak:0,best:0,lastDay:'',xpDay:{},prog:{},secs:0};
 let st; try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st={...DEF}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
