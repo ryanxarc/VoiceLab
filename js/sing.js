@@ -257,16 +257,18 @@ async function wikiSearch(){
   box.innerHTML=r.length?r.map((x,i)=>`<button class="lkitem" data-i="${i}"><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></button>`).join(''):'<p class="mini">No matches.</p>';
   $$('#lkRes .lkitem').forEach(b=>b.onclick=()=>wikiDetail(r[+b.dataset.i].title));
 }
+const VOICE_TYPICAL={soprano:['C4','C6'],mezzo:['A3','A5'],contralto:['F3','F5'],countertenor:['E3','E5'],tenor:['C3','C5'],baritone:['A2','A4'],bass:['E2','E4']};
+function voiceKey(v){v=String(v).toLowerCase(); if(/counter/.test(v))return 'countertenor'; if(/mezzo/.test(v))return 'mezzo'; if(/soprano/.test(v))return 'soprano'; if(/contralto|alto/.test(v))return 'contralto'; if(/tenor/.test(v))return 'tenor'; if(/baritone/.test(v))return 'baritone'; if(/bass/.test(v))return 'bass'; return null}
 async function wikiDetail(title){
   const box=$('#lkRes'); box.innerHTML='<p class="mini">Reading the article…</p>'; const d=await Store.call('GET','/api/lookup?title='+encodeURIComponent(title));
   if(!d||d.error){ box.innerHTML='<p class="mini">Could not read that article.</p>'; return }
-  const clamp1=m=>m==null?null:clamp(m,KB.lo-12,KB.hi+12), first=d.ranges.map(r=>({a:clamp1(nameToM(r.lo)),b:clamp1(nameToM(r.hi)),r})).find(x=>x.a!=null&&x.b!=null&&x.a<x.b);
+  const clamp1=m=>m==null?null:clamp(m,KB.lo-12,KB.hi+12), vk=voiceKey((d.voice||[])[0]||''), typ=vk&&VOICE_TYPICAL[vk], first=d.ranges.map(r=>({a:clamp1(nameToM(r.lo)),b:clamp1(nameToM(r.hi)),r})).find(x=>x.a!=null&&x.b!=null&&x.a<x.b);
   box.innerHTML=`<div class="lkdetail"><h3 style="margin:0">${esc(d.title)}</h3>
    ${d.voice.length?`<p class="mini">Voice type mentioned: <b>${esc(d.voice.join(', '))}</b></p>`:'<p class="mini">The article doesn\'t name a voice type.</p>'}
    ${d.ranges.length?d.ranges.map(x=>`<p class="mini"><b>${esc(x.lo)} to ${esc(x.hi)}</b>: ${esc(x.sentence)}</p>`).join(''):'<p class="mini">The article doesn\'t state a note range.'+(d.notes.length?' Closest mentions:':'')+'</p>'+d.notes.map(n=>`<p class="mini">${esc(n)}</p>`).join('')}
-   <p class="mini">Check the wording above, since a note range in an article is sometimes about one song instead of the singer. Pick the range you want to save:</p>
-   <div class="row"><label for="lkLo" style="min-width:auto">Low</label><select id="lkLo" style="min-width:90px">${noteOpts(first?mName(first.a):'A2')}</select><label for="lkHi" style="min-width:auto">High</label><select id="lkHi" style="min-width:90px">${noteOpts(first?mName(first.b):'A4')}</select><button class="btn sm" id="lkAdd">Save singer</button>${d.url?`<a class="btn ghost sm" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Open article</a>`:''}</div></div>`;
+   ${!first&&typ?`<p class="mini"><b>The boxes below start at the typical ${vk==='mezzo'?'mezzo-soprano':vk} range, ${typ[0]} to ${typ[1]}.</b> That is the voice-type guideline, not her measured range.</p>`:''}<p class="mini">Check the wording above, since a note range in an article is sometimes about one song instead of the singer. Pick the range you want to save:</p>
+   <div class="row"><label for="lkLo" style="min-width:auto">Low</label><select id="lkLo" style="min-width:90px">${noteOpts(first?mName(first.a):typ?typ[0]:'A2')}</select><label for="lkHi" style="min-width:auto">High</label><select id="lkHi" style="min-width:90px">${noteOpts(first?mName(first.b):typ?typ[1]:'A4')}</select><button class="btn sm" id="lkAdd">Save singer</button>${d.url?`<a class="btn ghost sm" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Open article</a>`:''}</div></div>`;
   $('#lkAdd').onclick=async()=>{ const lo=$('#lkLo').value, hi=$('#lkHi').value; if(nameToM(lo)>=nameToM(hi)){toast('The high note should be above the low note.');return}
-    const basis=first?'From the Wikipedia article. Check the wording there.':'Range chosen by you'+(d.voice.length?'. Wikipedia mentions: '+d.voice.join(', ')+'.':'.');
+    const basis=first?'From the Wikipedia article. Check the wording there.':(typ&&lo===typ[0]&&hi===typ[1])?'Typical range for a '+(vk==='mezzo'?'mezzo-soprano':vk)+' (voice-type guideline), not measured for her.':'Range chosen by you'+(d.voice.length?'. Wikipedia mentions: '+d.voice.join(', ')+'.':'.');
     if(await addEntry('singer',today(),{name:d.title.slice(0,60),lo,hi,notes:basis,src:d.url||''})){SG.sel='c'+B.entries[B.entries.length-1].id; paintSingers();} };
 }

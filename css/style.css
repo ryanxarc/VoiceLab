@@ -360,3 +360,7 @@ input[type=date]{padding:10px 12px;border-radius:12px;border:2px solid var(--lin
 
 .lkitem{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg2)} .lkitem:hover{border-color:var(--blue)} .lkitem small{display:block;color:var(--mute);font-weight:700}
 .lkdetail{margin-top:12px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg2)}
+
+.fig .fp{fill:var(--blue);stroke:none;opacity:.85}
+.fig .far{opacity:.55}
+.fig rect.ph{fill:var(--blue);stroke:none}

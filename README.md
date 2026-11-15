@@ -69,3 +69,8 @@ Body settings (units, HRT start date, reminders, skin notes, product shelf, skil
 - Pitch uses the YIN algorithm. Resonance is a rough estimate from LPC formants; use it to compare yourself, not as an exact number.
 - The Body timeline uses averages published by the Endocrine Society, WPATH and Dutch clinic studies (links are in the app). They are for orientation only: real timelines vary a lot, and nothing in Voicelab tracks medication.
 - The mirror camera is live only and nothing from it is recorded or saved.
+
+## Notes on recent changes
+
+- **Body > Move** now has 13 animated cues, including walking (hips, one foot in front of the other from above, shorter stride with soft knees), sitting down and standing up, turning around, and phone at chest height. *Animate* loops between the common habit and the try-this version; *Habit* and *Try this* pause on each one.
+- **Sing > Singers > Look up**: when a Wikipedia article names a voice type but no note range, the Low/High boxes start at the typical range for that voice type (soprano C4-C6, mezzo-soprano A3-A5, contralto F3-F5, countertenor E3-E5, tenor C3-C5, baritone A2-A4, bass E2-E4, from Wikipedia's "Vocal range" and "Voice type" articles). It is labelled as a guideline, not the singer's own range, and is saved that way.
