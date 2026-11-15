@@ -1,7 +1,8 @@
 # Voicelab
 
 A voice-training app for trans people: live pitch scope, resonance map, guided animated warm-ups,
-a Duolingo-style lesson path, and a saved library of your own recordings to track progress.
+a Duolingo-style lesson path, a saved library of your own recordings, and an optional Body toolkit
+(animated posture cues, measurement and size tracking, a transition timeline, and makeup practice).
 
 Everything runs on your own computer. Nothing is uploaded anywhere.
 
@@ -30,6 +31,9 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
 | awards     | per profile: badges and the date each was earned   |
 | themes     | colour themes (seeded on first run)                |
 | takes      | per profile: one row per recording (file, stats, pitch trace) |
+| entries    | per profile: Body tab logs (measurements, goals, clothing sizes, hair sessions, milestones, makeup looks) |
+
+Body settings (units, HRT start date, reminders, skin notes, product shelf, skills) live in the `settings` table.
 
 ## Layout
 
@@ -46,6 +50,9 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
     js/profile.js    profile page, awards, themes, settings
     js/profiles.js   profile switcher, add and delete
     js/baseline.js   "Set my baseline" calibration for resonance
+    js/body.js       Body tab: animated cues, reminders, mirror mode
+    js/body-track.js Body tab: measurements, sizes, hair, timeline
+    js/body-makeup.js Body tab: makeup builder, shelf, looks, skills
     js/main.js       navigation and startup
 
 ## Notes
@@ -53,3 +60,5 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
 - The server only listens on 127.0.0.1, checks the Host header, and requires a custom header on every write.
 - Resonance is scored against your own baseline: 0 is your everyday voice, 100 is your goal voice (set it in Profile).
 - Pitch uses the YIN algorithm. Resonance is a rough estimate from LPC formants; use it to compare yourself, not as an exact number.
+- The Body timeline uses averages published by the Endocrine Society, WPATH and Dutch clinic studies (links are in the app). They are for orientation only: real timelines vary a lot, and nothing in Voicelab tracks medication.
+- The mirror camera is live only and nothing from it is recorded or saved.

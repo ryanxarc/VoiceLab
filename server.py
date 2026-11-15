@@ -13,7 +13,8 @@ DATA = os.path.join(BASE, 'data')
 DBP = os.path.join(DATA, 'voicelab.db')
 HOST = '127.0.0.1'
 PORT = int(os.environ.get('VOICELAB_PORT', '8742'))
-SETTING_KEYS = {'low', 'high', 'res', 'gate', 'boost', 'goal', 'sound', 'unlockAll', 'theme', 'secs'}
+SETTING_KEYS = {'low', 'high', 'res', 'gate', 'boost', 'goal', 'sound', 'unlockAll', 'theme', 'secs', 'units', 'pingOn', 'pingEvery', 'skinNotes', 'skills', 'hrtStart', 'habits', 'shelf'}
+ENTRY_TYPES = {'measure', 'size', 'hair', 'milestone', 'look', 'goal'}
 SAFE_NAME = re.compile(r'^[\w.\-]+$')
 mimetypes.add_type('audio/wav', '.wav'); mimetypes.add_type('audio/webm', '.webm'); mimetypes.add_type('audio/ogg', '.ogg')
 
@@ -34,6 +35,8 @@ CREATE TABLE IF NOT EXISTS progress(profile_id INTEGER NOT NULL, lesson_id TEXT 
 CREATE TABLE IF NOT EXISTS xp_log(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL DEFAULT 1, ts TEXT NOT NULL, day TEXT NOT NULL, amount INTEGER NOT NULL, source TEXT);
 CREATE TABLE IF NOT EXISTS awards(profile_id INTEGER NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, description TEXT, earned_at TEXT NOT NULL, PRIMARY KEY(profile_id,id));
 CREATE TABLE IF NOT EXISTS themes(id TEXT PRIMARY KEY, name TEXT NOT NULL, vars TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL, type TEXT NOT NULL, day TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS entries_pt ON entries(profile_id,type,day);
 CREATE TABLE IF NOT EXISTS takes(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL DEFAULT 1, ts INTEGER NOT NULL, file TEXT NOT NULL UNIQUE,
   dur REAL, stats TEXT, pts TEXT, zone_lo REAL, zone_hi REAL, res_target REAL, bytes INTEGER);
 """
@@ -78,7 +81,7 @@ def init():
             c.execute("INSERT INTO profiles(id,name,aim,folder,created_at) VALUES(1,'Me','feminine','',?)", (now_iso(),))
         for tid, name, vars_ in THEMES:
             c.execute('INSERT OR IGNORE INTO themes(id,name,vars) VALUES(?,?,?)', (tid, name, json.dumps(vars_)))
-        c.execute('PRAGMA user_version=2')
+        c.execute('PRAGMA user_version=3')
 
 
 class ApiError(Exception):
@@ -313,6 +316,33 @@ class H(BaseHTTPRequestHandler):
                 c.execute(f'DELETE FROM {t} WHERE profile_id=?', (pid,))
             return self.send_json({'ok': True})
 
+        # ---- body entries (measurements, sizes, hair sessions, milestones, looks, goals)
+        if p == '/api/entries' and m == 'GET':
+            t = (q.get('type') or [''])[0]
+            rows = c.execute('SELECT * FROM entries WHERE profile_id=?' + (' AND type=?' if t else '') + ' ORDER BY day, id', (pid, t) if t else (pid,)).fetchall()
+            return self.send_json([{'id': r['id'], 'type': r['type'], 'day': r['day'], 'data': json.loads(r['data'])} for r in rows])
+        if p == '/api/entries' and m == 'POST':
+            d = self.body_json(); t = d.get('type'); day = str(d.get('day', ''))
+            if t not in ENTRY_TYPES or not re.match(r'^\d{4}-\d{2}-\d{2}$', day):
+                raise ApiError(400, 'Bad entry')
+            data = json.dumps(d.get('data') or {})
+            if len(data) > 20000:
+                raise ApiError(413, 'Entry too large')
+            cur = c.execute('INSERT INTO entries(profile_id,type,day,data,created_at) VALUES(?,?,?,?,?)', (pid, t, day, data, now_iso()))
+            return self.send_json({'id': cur.lastrowid})
+        mm = re.match(r'^/api/entries/(\d+)$', p)
+        if mm and m in ('PUT', 'DELETE'):
+            if not c.execute('SELECT 1 FROM entries WHERE id=? AND profile_id=?', (int(mm.group(1)), pid)).fetchone():
+                raise ApiError(404, 'No such entry')
+            if m == 'DELETE':
+                c.execute('DELETE FROM entries WHERE id=?', (int(mm.group(1)),))
+            else:
+                d = self.body_json(); day = str(d.get('day', ''))
+                if not re.match(r'^\d{4}-\d{2}-\d{2}$', day):
+                    raise ApiError(400, 'Bad day')
+                c.execute('UPDATE entries SET day=?, data=? WHERE id=?', (day, json.dumps(d.get('data') or {})[:20000], int(mm.group(1))))
+            return self.send_json({'ok': True})
+
         # ---- recordings
         if p == '/api/audio' and m == 'POST':
             ext = (q.get('ext') or ['wav'])[0]
@@ -414,7 +444,7 @@ class H(BaseHTTPRequestHandler):
                 folder = c.execute('SELECT folder FROM profiles WHERE id=?', (tid,)).fetchone()['folder']
                 for r in c.execute('SELECT id,file FROM takes WHERE profile_id=?', (tid,)).fetchall():
                     remove_take(c, r)
-                for t in ('settings', 'progress', 'xp_log', 'awards'):
+                for t in ('settings', 'progress', 'xp_log', 'awards', 'entries'):
                     c.execute(f'DELETE FROM {t} WHERE profile_id=?', (tid,))
                 c.execute('DELETE FROM profiles WHERE id=?', (tid,))
                 if folder:

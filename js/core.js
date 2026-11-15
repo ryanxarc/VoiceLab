@@ -32,13 +32,14 @@ const ICON={
  mute:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',
  sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
  play:'<polygon points="6 4 20 12 6 20"/>',
+ body:'<circle cx="12" cy="4.5" r="2.5"/><path d="M12 8v7M7 10l5-2 5 2M9 22l3-7 3 7"/>',
  trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 14v4M8 21h8"/>'
 };
 const icon=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="font-size:${s}px"`:''} aria-hidden="true">${ICON[n]||''}</svg>`;
 
 /* ---------- state ---------- */
-const SETTING_KEYS=['low','high','res','gate','boost','goal','sound','unlockAll','theme','secs'];
-const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,theme:'plum',secs:0};
+const SETTING_KEYS=['low','high','res','gate','boost','goal','sound','unlockAll','theme','secs','units','pingOn','pingEvery','skinNotes','skills','hrtStart','habits','shelf'];
+const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,theme:'plum',secs:0,units:'metric',pingOn:false,pingEvery:30,skinNotes:{},skills:{},hrtStart:'',habits:{},shelf:[]};
 let st={...DEF,xp:0,streak:0,best:0,xpDay:{},prog:{},awards:{},themes:[],pid:0,profile:null,profiles:[],baseline:null};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const shiftDay=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n))};
@@ -54,7 +55,7 @@ const streakNow=()=>{computeStreaks();return st.streak};
 const Store={ok:false,dir:'',
   async init(){ try{ const r=await fetch('/api/state',{cache:'no-store',headers:{'X-Profile':String(st.pid||'')}}); if(!r.ok)throw 0; this.apply(await r.json()); this.ok=true }catch(e){ this.ok=false } },
   apply(d){
-    for(const k of SETTING_KEYS) st[k]=(k in d.settings)?d.settings[k]:DEF[k];
+    for(const k of SETTING_KEYS) st[k]=(k in d.settings)?d.settings[k]:structuredClone(DEF[k]);
     st.pid=d.active; st.profile=d.profile; st.profiles=d.profiles; st.baseline=d.profile.baseline||null;
     st.xp=d.xp_total; st.xpDay=d.xp_days; st.prog={}; for(const [k,v] of Object.entries(d.progress)) st.prog[k]={stars:v};
     st.awards=d.awards; st.themes=d.themes; this.dir=d.recordings_dir; computeStreaks(); applyTheme();
