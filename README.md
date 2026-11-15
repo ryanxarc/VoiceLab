@@ -19,6 +19,8 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
 
 - `recordings/`  one WAV file per take, named by date and time, e.g. `2026-11-15_17-41-03.wav`.
   The first profile saves here directly; every other profile gets its own sub-folder (`recordings/sam/`).
+- `tracks/`  songs you add to sing along with (your own files, never committed)
+- `data/photos/`  optional photos you attach to singer cards
 - `data/voicelab.db`  SQLite database
 
 | table      | holds                                             |
@@ -31,7 +33,10 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
 | awards     | per profile: badges and the date each was earned   |
 | themes     | colour themes (seeded on first run)                |
 | takes      | per profile: one row per recording (file, stats, pitch trace) |
+| tracks     | per profile: songs you added to sing along with (files live in `tracks/`) |
 | entries    | per profile: Body tab logs (measurements, goals, clothing sizes, hair sessions, milestones, makeup looks) |
+
+Takes have a `kind` (`talk` or `sing`) and an optional song name. Singing recordings get a `_sing` suffix. Singer photos you add live in `data/photos/`.
 
 Body settings (units, HRT start date, reminders, skin notes, product shelf, skills) live in the `settings` table.
 
@@ -54,6 +59,7 @@ Body settings (units, HRT start date, reminders, skin notes, product shelf, skil
     js/body.js       Body tab: animated cues, reminders, mirror mode
     js/body-track.js Body tab: measurements, sizes, hair, timeline
     js/body-makeup.js Body tab: makeup builder, shelf, looks, skills
+    js/sing.js       Sing tab: range finder, note trainer, sing-along songs, singers
     js/main.js       navigation and startup
 
 ## Notes

@@ -6,3 +6,6 @@ data/*
 .backups/
 *.tar.gz
 __pycache__/
+
+tracks/*
+!tracks/.gitkeep

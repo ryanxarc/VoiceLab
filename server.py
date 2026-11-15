@@ -11,12 +11,16 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 REC = os.path.join(BASE, 'recordings')
 DATA = os.path.join(BASE, 'data')
 DBP = os.path.join(DATA, 'voicelab.db')
+TRACKS = os.path.join(BASE, 'tracks')
+PHOTOS = os.path.join(DATA, 'photos')
 HOST = '127.0.0.1'
 PORT = int(os.environ.get('VOICELAB_PORT', '8742'))
-SETTING_KEYS = {'low', 'high', 'res', 'gate', 'boost', 'goal', 'sound', 'unlockAll', 'theme', 'secs', 'units', 'pingOn', 'pingEvery', 'skinNotes', 'skills', 'hrtStart', 'habits', 'shelf'}
-ENTRY_TYPES = {'measure', 'size', 'hair', 'milestone', 'look', 'goal'}
+SETTING_KEYS = {'low', 'high', 'res', 'gate', 'boost', 'goal', 'sound', 'unlockAll', 'theme', 'secs', 'units', 'pingOn', 'pingEvery', 'skinNotes', 'skills', 'hrtStart', 'habits', 'shelf', 'range'}
+ENTRY_TYPES = {'measure', 'size', 'hair', 'milestone', 'look', 'goal', 'singer'}
+TRACK_EXT = {'mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'webm'}
+PHOTO_EXT = {'png', 'jpg', 'jpeg', 'webp'}
 SAFE_NAME = re.compile(r'^[\w.\-]+$')
-mimetypes.add_type('audio/wav', '.wav'); mimetypes.add_type('audio/webm', '.webm'); mimetypes.add_type('audio/ogg', '.ogg')
+mimetypes.add_type('audio/wav', '.wav'); mimetypes.add_type('audio/webm', '.webm'); mimetypes.add_type('audio/ogg', '.ogg'); mimetypes.add_type('audio/mpeg', '.mp3'); mimetypes.add_type('audio/mp4', '.m4a'); mimetypes.add_type('audio/flac', '.flac'); mimetypes.add_type('image/webp', '.webp')
 
 THEMES = [
     ('plum', 'Pride Night', {'bg': '#120f26', 'bg2': '#1a1636', 'card': '#221d46', 'card2': '#2b2557', 'line': '#3b3473', 'line2': '#4a4290', 'blue': '#5bcefa', 'blue-d': '#2f9fcc', 'glow': '#2a2263'}),
@@ -36,6 +40,7 @@ CREATE TABLE IF NOT EXISTS xp_log(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_
 CREATE TABLE IF NOT EXISTS awards(profile_id INTEGER NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, description TEXT, earned_at TEXT NOT NULL, PRIMARY KEY(profile_id,id));
 CREATE TABLE IF NOT EXISTS themes(id TEXT PRIMARY KEY, name TEXT NOT NULL, vars TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL, type TEXT NOT NULL, day TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tracks(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL, name TEXT NOT NULL, file TEXT NOT NULL UNIQUE, bytes INTEGER, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS entries_pt ON entries(profile_id,type,day);
 CREATE TABLE IF NOT EXISTS takes(id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL DEFAULT 1, ts INTEGER NOT NULL, file TEXT NOT NULL UNIQUE,
   dur REAL, stats TEXT, pts TEXT, zone_lo REAL, zone_hi REAL, res_target REAL, bytes INTEGER);
@@ -59,7 +64,7 @@ def slugify(name):
 
 
 def init():
-    os.makedirs(REC, exist_ok=True); os.makedirs(DATA, exist_ok=True)
+    os.makedirs(REC, exist_ok=True); os.makedirs(DATA, exist_ok=True); os.makedirs(TRACKS, exist_ok=True); os.makedirs(PHOTOS, exist_ok=True)
     with db() as c:
         c.execute('PRAGMA journal_mode=WAL')
         ver = c.execute('PRAGMA user_version').fetchone()[0]
@@ -76,12 +81,15 @@ def init():
             for t in ('xp_log', 'takes'):
                 if 'profile_id' not in [r[1] for r in c.execute(f'PRAGMA table_info({t})')]:
                     c.execute(f'ALTER TABLE {t} ADD COLUMN profile_id INTEGER NOT NULL DEFAULT 1')
+        for col, ddl in (('kind', "TEXT NOT NULL DEFAULT 'talk'"), ('song', 'TEXT')):
+            if col not in [r[1] for r in c.execute('PRAGMA table_info(takes)')]:
+                c.execute(f'ALTER TABLE takes ADD COLUMN {col} {ddl}')
         c.execute('CREATE INDEX IF NOT EXISTS takes_ts ON takes(profile_id,ts)')
         if not c.execute('SELECT 1 FROM profiles').fetchone():
             c.execute("INSERT INTO profiles(id,name,aim,folder,created_at) VALUES(1,'Me','feminine','',?)", (now_iso(),))
         for tid, name, vars_ in THEMES:
             c.execute('INSERT OR IGNORE INTO themes(id,name,vars) VALUES(?,?,?)', (tid, name, json.dumps(vars_)))
-        c.execute('PRAGMA user_version=3')
+        c.execute('PRAGMA user_version=4')
 
 
 class ApiError(Exception):
@@ -95,16 +103,30 @@ def now_iso():
 
 def take_row(r):
     return {'id': r['id'], 'ts': r['ts'], 'file': r['file'], 'dur': r['dur'], 'stats': json.loads(r['stats'] or '{}'),
-            'pts': json.loads(r['pts'] or '[]'), 'zone': [r['zone_lo'], r['zone_hi']], 'resT': r['res_target'], 'bytes': r['bytes']}
+            'pts': json.loads(r['pts'] or '[]'), 'zone': [r['zone_lo'], r['zone_hi']], 'resT': r['res_target'], 'bytes': r['bytes'],
+            'kind': r['kind'] or 'talk', 'song': r['song']}
+
+
+def safe_under(root, rel, maxparts=2):
+    """Absolute path for a file under root (at most maxparts path segments), or None."""
+    parts = rel.split('/')
+    if not 1 <= len(parts) <= maxparts or any(p in ('.', '..') or p.startswith('.') or not SAFE_NAME.match(p) for p in parts):
+        return None
+    fp = os.path.realpath(os.path.join(root, *parts))
+    return fp if fp.startswith(os.path.realpath(root) + os.sep) else None
 
 
 def safe_rel(rel):
-    """Absolute path for a file under recordings/ (at most one sub-folder), or None."""
-    parts = rel.split('/')
-    if not 1 <= len(parts) <= 2 or any(p in ('.', '..') or p.startswith('.') or not SAFE_NAME.match(p) for p in parts):
-        return None
-    fp = os.path.realpath(os.path.join(REC, *parts))
-    return fp if fp.startswith(os.path.realpath(REC) + os.sep) else None
+    return safe_under(REC, rel, 2)
+
+
+def remove_file(root, rel):
+    fp = safe_under(root, rel, 1)
+    try:
+        if fp:
+            os.remove(fp)
+    except FileNotFoundError:
+        pass
 
 
 def remove_take(c, row):
@@ -176,7 +198,11 @@ class H(BaseHTTPRequestHandler):
             if method != 'GET':
                 return self.send_err(405, 'Method not allowed')
             if p.startswith('/recordings/'):
-                return self.serve_recording(p[len('/recordings/'):])
+                return self.serve_file(safe_rel(p[len('/recordings/'):]))
+            if p.startswith('/tracks/'):
+                return self.serve_file(safe_under(TRACKS, p[len('/tracks/'):], 1))
+            if p.startswith('/photos/'):
+                return self.serve_file(safe_under(PHOTOS, p[len('/photos/'):], 1))
             return self.serve_static(p)
         except ApiError as e:
             self.send_err(e.code, e.msg)
@@ -219,8 +245,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def serve_recording(self, name):
-        fp = safe_rel(name)
+    def serve_file(self, fp):
         if not fp or not os.path.isfile(fp):
             return self.send_err(404, 'Not found')
         size = os.path.getsize(fp)
@@ -335,12 +360,21 @@ class H(BaseHTTPRequestHandler):
             if not c.execute('SELECT 1 FROM entries WHERE id=? AND profile_id=?', (int(mm.group(1)), pid)).fetchone():
                 raise ApiError(404, 'No such entry')
             if m == 'DELETE':
+                r0 = c.execute('SELECT type,data FROM entries WHERE id=?', (int(mm.group(1)),)).fetchone()
+                if r0['type'] == 'singer':
+                    ph = (json.loads(r0['data']) or {}).get('photo')
+                    if ph: remove_file(PHOTOS, str(ph))
                 c.execute('DELETE FROM entries WHERE id=?', (int(mm.group(1)),))
             else:
                 d = self.body_json(); day = str(d.get('day', ''))
                 if not re.match(r'^\d{4}-\d{2}-\d{2}$', day):
                     raise ApiError(400, 'Bad day')
-                c.execute('UPDATE entries SET day=?, data=? WHERE id=?', (day, json.dumps(d.get('data') or {})[:20000], int(mm.group(1))))
+                r0 = c.execute('SELECT type,data FROM entries WHERE id=?', (int(mm.group(1)),)).fetchone()
+                nd = d.get('data') or {}
+                if r0['type'] == 'singer':
+                    oph = (json.loads(r0['data']) or {}).get('photo')
+                    if oph and oph != nd.get('photo'): remove_file(PHOTOS, str(oph))
+                c.execute('UPDATE entries SET day=?, data=? WHERE id=?', (day, json.dumps(nd)[:20000], int(mm.group(1))))
             return self.send_json({'ok': True})
 
         # ---- recordings
@@ -354,7 +388,7 @@ class H(BaseHTTPRequestHandler):
                 raise ApiError(413, 'Bad size')
             folder = c.execute('SELECT folder FROM profiles WHERE id=?', (pid,)).fetchone()['folder']
             os.makedirs(os.path.join(REC, folder), exist_ok=True)
-            base = datetime.fromtimestamp(ts / 1000).strftime('%Y-%m-%d_%H-%M-%S')
+            base = datetime.fromtimestamp(ts / 1000).strftime('%Y-%m-%d_%H-%M-%S') + ('_sing' if (q.get('kind') or [''])[0] == 'sing' else '')
             name, i = f'{base}.{ext}', 2
             while os.path.exists(os.path.join(REC, folder, name)):
                 name = f'{base}_{i}.{ext}'; i += 1
@@ -373,16 +407,18 @@ class H(BaseHTTPRequestHandler):
             if not fp or not os.path.isfile(fp):
                 raise ApiError(400, 'Unknown file')
             z = d.get('zone') or [0, 0]
-            cur = c.execute('INSERT INTO takes(profile_id,ts,file,dur,stats,pts,zone_lo,zone_hi,res_target,bytes) VALUES(?,?,?,?,?,?,?,?,?,?)',
-                            (pid, int(d['ts']), f, float(d.get('dur', 0)), json.dumps(d.get('stats') or {}), json.dumps(d.get('pts') or []), float(z[0]), float(z[1]), float(d.get('res_target', 0)), os.path.getsize(fp)))
+            kind = 'sing' if d.get('kind') == 'sing' else 'talk'
+            cur = c.execute('INSERT INTO takes(profile_id,ts,file,dur,stats,pts,zone_lo,zone_hi,res_target,bytes,kind,song) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                            (pid, int(d['ts']), f, float(d.get('dur', 0)), json.dumps(d.get('stats') or {}), json.dumps(d.get('pts') or []), float(z[0]), float(z[1]), float(d.get('res_target', 0)), os.path.getsize(fp), kind, str(d.get('song') or '')[:120] or None))
             return self.send_json({'id': cur.lastrowid})
         if p == '/api/takes/cleanup' and m == 'POST':
             d = self.body_json(); count = 0; freed = 0
+            kind = 'sing' if d.get('kind') == 'sing' else 'talk'
             if d.get('all'):
-                rows = c.execute('SELECT id,file FROM takes WHERE profile_id=?', (pid,)).fetchall()
+                rows = c.execute('SELECT id,file FROM takes WHERE profile_id=? AND kind=?', (pid, kind)).fetchall()
             else:
                 cutoff = int((time.time() - int(d.get('older_than_days', 30)) * 86400) * 1000)
-                rows = c.execute('SELECT id,file FROM takes WHERE profile_id=? AND ts<?', (pid, cutoff)).fetchall()
+                rows = c.execute('SELECT id,file FROM takes WHERE profile_id=? AND kind=? AND ts<?', (pid, kind, cutoff)).fetchall()
             for r in rows:
                 fp = safe_rel(r['file'])
                 if fp and os.path.isfile(fp):
@@ -396,6 +432,42 @@ class H(BaseHTTPRequestHandler):
                 raise ApiError(404, 'No such take')
             remove_take(c, row)
             return self.send_json({'ok': True})
+
+        # ---- backing tracks (the user's own audio files, kept locally) and singer photos
+        if p == '/api/tracks' and m == 'GET':
+            return self.send_json([{'id': r['id'], 'name': r['name'], 'file': r['file'], 'bytes': r['bytes']} for r in c.execute('SELECT * FROM tracks WHERE profile_id=? ORDER BY id DESC', (pid,))])
+        if p == '/api/tracks' and m == 'POST':
+            ext = (q.get('ext') or [''])[0].lower()
+            name = re.sub(r'[\x00-\x1f<>]', '', (q.get('name') or ['Song'])[0]).strip()[:100] or 'Song'
+            n = int(self.headers.get('Content-Length') or 0)
+            if ext not in TRACK_EXT or n <= 0 or n > 200_000_000:
+                raise ApiError(400, 'Unsupported file or size')
+            fn = f"{int(time.time() * 1000)}_{slugify(name)}.{ext}"
+            left = n
+            with open(os.path.join(TRACKS, fn), 'wb') as f:
+                while left > 0:
+                    chunk = self.rfile.read(min(65536, left))
+                    if not chunk:
+                        break
+                    f.write(chunk); left -= len(chunk)
+            cur = c.execute('INSERT INTO tracks(profile_id,name,file,bytes,created_at) VALUES(?,?,?,?,?)', (pid, name, fn, n, now_iso()))
+            return self.send_json({'id': cur.lastrowid, 'file': fn})
+        mm = re.match(r'^/api/tracks/(\d+)$', p)
+        if mm and m == 'DELETE':
+            row = c.execute('SELECT * FROM tracks WHERE id=? AND profile_id=?', (int(mm.group(1)), pid)).fetchone()
+            if not row:
+                raise ApiError(404, 'No such track')
+            remove_file(TRACKS, row['file']); c.execute('DELETE FROM tracks WHERE id=?', (row['id'],))
+            return self.send_json({'ok': True})
+        if p == '/api/photos' and m == 'POST':
+            ext = (q.get('ext') or [''])[0].lower()
+            n = int(self.headers.get('Content-Length') or 0)
+            if ext not in PHOTO_EXT or n <= 0 or n > 8_000_000:
+                raise ApiError(400, 'Unsupported image or size')
+            fn = f"p{pid}_{int(time.time() * 1000)}.{ext}"
+            with open(os.path.join(PHOTOS, fn), 'wb') as f:
+                f.write(self.rfile.read(n))
+            return self.send_json({'file': fn})
 
         # ---- profiles
         if p == '/api/profiles' and m == 'POST':
@@ -444,7 +516,12 @@ class H(BaseHTTPRequestHandler):
                 folder = c.execute('SELECT folder FROM profiles WHERE id=?', (tid,)).fetchone()['folder']
                 for r in c.execute('SELECT id,file FROM takes WHERE profile_id=?', (tid,)).fetchall():
                     remove_take(c, r)
-                for t in ('settings', 'progress', 'xp_log', 'awards', 'entries'):
+                for r in c.execute("SELECT data FROM entries WHERE profile_id=? AND type='singer'", (tid,)).fetchall():
+                    ph = (json.loads(r['data']) or {}).get('photo')
+                    if ph: remove_file(PHOTOS, str(ph))
+                for r in c.execute('SELECT file FROM tracks WHERE profile_id=?', (tid,)).fetchall():
+                    remove_file(TRACKS, r['file'])
+                for t in ('settings', 'progress', 'xp_log', 'awards', 'entries', 'tracks'):
                     c.execute(f'DELETE FROM {t} WHERE profile_id=?', (tid,))
                 c.execute('DELETE FROM profiles WHERE id=?', (tid,))
                 if folder:

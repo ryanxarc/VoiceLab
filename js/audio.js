@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- pitch + resonance DSP ---------- */
-function yin(x,sr){
-  const W=1536,tMin=Math.floor(sr/520),tMax=Math.min(Math.floor(sr/70),x.length-W-2);
+function yin(x,sr,fMax=520){
+  const W=1536,tMin=Math.floor(sr/fMax),tMax=Math.min(Math.floor(sr/70),x.length-W-2);
   const d=new Float32Array(tMax+2);
   for(let tau=1;tau<=tMax+1;tau++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+tau];s+=v*v}d[tau]=s}
   const cm=new Float32Array(tMax+2);cm[0]=1;let run=0;
@@ -31,7 +31,7 @@ function formants(x,sr){
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
 
 /* ---------- microphone engine ---------- */
-const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[],lastProc:0,res:null,n:0,med:[],lastVoice:0,vol:0,rec:null,chunks:[],
+const Mic={fMax:520,ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[],lastProc:0,res:null,n:0,med:[],lastVoice:0,vol:0,rec:null,chunks:[],
   async start(){
     if(this.on) return true;
     try{
@@ -59,8 +59,8 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
   proc(t,dt){
     this.an.getFloatTimeDomainData(this.buf); const x=this.buf;
     let s=0; for(let i=0;i<x.length;i+=2)s+=x[i]*x[i]; const rms=Math.sqrt(s/(x.length/2)); this.vol=rms; this.peak=Math.max(this.peak,rms/(st.boost||1));
-    let f=0,cl=0; if(rms>st.gate){const r=yin(x,this.ctx.sampleRate);f=r.f;cl=r.clarity}
-    const voiced=rms>st.gate&&cl>0.72&&f>=70&&f<=520;
+    let f=0,cl=0; if(rms>st.gate){const r=yin(x,this.ctx.sampleRate,this.fMax);f=r.f;cl=r.clarity}
+    const voiced=rms>st.gate&&cl>0.72&&f>=70&&f<=this.fMax;
     if(voiced){ this.med.push(f); if(this.med.length>5)this.med.shift(); this.lastVoice=t; }
     else if(t-this.lastVoice>0.18){ this.med=[]; }
     const fm=voiced?median(this.med):0;

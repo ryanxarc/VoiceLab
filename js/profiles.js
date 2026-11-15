@@ -61,7 +61,7 @@ function renderProfiles(){
 function applyAll(){
   refreshTop(); renderPath(); renderLibrary(); updateBaseWarn();
   $('#inBoost').value=st.boost; $('#boostV').textContent=st.boost+'x'; $('#gResT').style.left=st.res+'%'; if(Mic.gain)Mic.gain.gain.value=st.boost;
-  B.loaded=false; startPings(); const cv=$$('.nav.on')[0]?.dataset.v; if(cv==='me')renderMe(); if(cv==='body')renderBody();
+  B.loaded=false; startPings(); const cv=$$('.nav.on')[0]?.dataset.v; if(cv==='me')renderMe(); if(cv==='body')renderBody(); if(cv==='sing')renderSing(); if(typeof renderSingLib==='function')renderSingLib();
 }
 async function switchProfile(id){
   if(Rec.on){toast('Stop recording before switching profiles.');return}

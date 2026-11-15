@@ -38,8 +38,8 @@ const ICON={
 const icon=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="font-size:${s}px"`:''} aria-hidden="true">${ICON[n]||''}</svg>`;
 
 /* ---------- state ---------- */
-const SETTING_KEYS=['low','high','res','gate','boost','goal','sound','unlockAll','theme','secs','units','pingOn','pingEvery','skinNotes','skills','hrtStart','habits','shelf'];
-const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,theme:'plum',secs:0,units:'metric',pingOn:false,pingEvery:30,skinNotes:{},skills:{},hrtStart:'',habits:{},shelf:[]};
+const SETTING_KEYS=['low','high','res','gate','boost','goal','sound','unlockAll','theme','secs','units','pingOn','pingEvery','skinNotes','skills','hrtStart','habits','shelf','range'];
+const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,theme:'plum',secs:0,units:'metric',pingOn:false,pingEvery:30,skinNotes:{},skills:{},hrtStart:'',habits:{},shelf:[],range:null};
 let st={...DEF,xp:0,streak:0,best:0,xpDay:{},prog:{},awards:{},themes:[],pid:0,profile:null,profiles:[],baseline:null};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const shiftDay=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n))};

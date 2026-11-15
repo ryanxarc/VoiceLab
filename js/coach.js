@@ -4,6 +4,10 @@ const STAT_HELP={
  'In zone':'The share of the time you were actually voicing that landed inside your pitch zone. Silence and pauses are not counted against you.',
  'Avg pitch':'Your average pitch while voicing. Compare it with your zone, but remember that pitch is only one part of how a voice comes across.',
  'Longest hold':'The longest unbroken stretch you stayed inside your zone. Longer means steadier.',
+ 'Range used':'The lowest and highest notes you sang, ignoring a few stray blips at the very edges.',
+ 'Steady':'How much of your singing was on steady held notes, with little wobble, or with an even natural vibrato.',
+ 'In comfy range':'The share of your singing inside the comfortable range you saved in the Range finder.',
+ 'Vibrato':'A regular, gentle wave in pitch on held notes. About 4.5 to 7 waves per second is typical. "none" just means no clear vibrato was found, which is fine.',
  'Avg resonance':'A rough estimate of how bright or dark your sound was, on your own 0 to 100 scale. Use it to compare takes with each other, not as an exact score.'
 };
 function ptsFrames(t){ return (t.pts||[]).map(p=>({t:p[0],f:p[1],res:p[2]})); }

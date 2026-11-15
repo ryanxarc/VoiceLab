@@ -19,16 +19,16 @@ async function toWav(blob){
     return {blob:new Blob([v],{type:'audio/wav'}),ext:'wav'};
   }catch(e){ return null }
 }
-async function saveTake(blob,frames,dur,stats){
+async function saveTake(blob,frames,dur,stats,opts={}){
   if(!frames.length||dur<1) return false;
   if(!Store.ok){ toast('Not saved: the Voicelab server is not running.'); return false }
   const a=(await toWav(blob))||{blob,ext:(blob.type||'').includes('ogg')?'ogg':'webm'}, ts=Date.now();
   const pts=[]; let lastT=-1; for(const f of frames){ if(f.t-lastT>=.25){ pts.push([+f.t.toFixed(2),f.f?Math.round(f.f*10)/10:0,f.res==null?null:Math.round(f.res)]); lastT=f.t } }
   try{
-    const up=await fetch('/api/audio?ext='+a.ext+'&ts='+ts,{method:'POST',headers:{'X-Voicelab':'1','X-Profile':String(st.pid||''),'Content-Type':'application/octet-stream'},body:a.blob}); if(!up.ok)throw 0;
+    const up=await fetch('/api/audio?ext='+a.ext+'&ts='+ts+(opts.kind==='sing'?'&kind=sing':''),{method:'POST',headers:{'X-Voicelab':'1','X-Profile':String(st.pid||''),'Content-Type':'application/octet-stream'},body:a.blob}); if(!up.ok)throw 0;
     const {file}=await up.json();
-    const r=await Store.call('POST','/api/takes',{ts,file,dur,stats,pts,zone:[st.low,st.high],res_target:st.res}); if(!r)throw 0;
-    await renderLibrary(); toast('Saved: recordings/'+file); return true;
+    const r=await Store.call('POST','/api/takes',{ts,file,dur,stats,pts,zone:[st.low,st.high],res_target:st.res,kind:opts.kind||'talk',song:opts.song||''}); if(!r)throw 0;
+    await renderLibrary(); if(opts.kind==='sing'&&typeof renderSingLib==='function')await renderSingLib(); toast('Saved: recordings/'+file); return true;
   }catch(e){ toast('Could not save the recording.'); return false }
 }
 
@@ -59,7 +59,7 @@ function drawTrend(c,takes){
 
 async function renderLibrary(){
   const el=$('#lib'); if(!el)return;
-  const takes=await Lib.all(); Lib.map=new Map(takes.map(t=>[t.id,t]));
+  const everything=await Lib.all(); Lib.map=new Map(everything.map(t=>[t.id,t])); const takes=everything.filter(t=>t.kind!=='sing');
   $('#libCount').textContent=takes.length?takes.length+(takes.length===1?' take':' takes')+' · '+mb(takes.reduce((a,t)=>a+(t.bytes||0),0)):'';
   $('#libDir').textContent=Store.ok?'Saved on this computer in '+Store.dir+(st.profile&&st.profile.folder?'/'+st.profile.folder:'')+'. Files are named by date and time.':'Not connected to the Voicelab server, so recordings cannot be saved.';
   $('#libTrendWrap').hidden=!takes.length;
@@ -86,22 +86,22 @@ async function renderLibrary(){
 }
 function playTake(id,at){
   const t=Lib.map.get(id); if(!t)return;
-  if(Lib.curId!==id){ if(Lib.audio)Lib.audio.pause(); Lib.curId=id; Lib.audio=new Audio(recUrl(t)); Lib.audio.onended=()=>{ setPlayBtns(); const c=$(`#lib canvas[data-id="${id}"]`); if(c)drawTake(c,t,null) }; Lib.audio.onpause=setPlayBtns; Lib.audio.onplay=()=>{setPlayBtns();libTick()}; }
+  if(Lib.curId!==id){ if(Lib.audio)Lib.audio.pause(); Lib.curId=id; Lib.audio=new Audio(recUrl(t)); Lib.audio.onended=()=>{ setPlayBtns(); const c=$(`#lib canvas[data-id="${id}"], #slib canvas[data-id="${id}"]`); if(c)(t.kind==='sing'?drawSingTake:drawTake)(c,t,null) }; Lib.audio.onpause=setPlayBtns; Lib.audio.onplay=()=>{setPlayBtns();libTick()}; }
   const a=Lib.audio;
   if(at!=null){ const go=()=>{a.currentTime=at;a.play().catch(()=>{})}; a.readyState>0?go():a.addEventListener('loadedmetadata',go,{once:true}); }
   else if(a.paused){ if(a.ended)a.currentTime=0; a.play().catch(()=>{}); } else a.pause();
 }
-function setPlayBtns(){ $$('#lib .take').forEach(row=>{ const on=Lib.audio&&!Lib.audio.paused&&+row.dataset.id===Lib.curId; row.querySelector('[data-a=play]').textContent=on?'Pause':'Play'; }); }
+function setPlayBtns(){ $$('#lib .take, #slib .take').forEach(row=>{ const on=Lib.audio&&!Lib.audio.paused&&+row.dataset.id===Lib.curId; row.querySelector('[data-a=play]').textContent=on?'Pause':'Play'; }); }
 function libTick(){
-  if(!Lib.audio||Lib.audio.paused)return; const t=Lib.map.get(Lib.curId), c=$(`#lib canvas[data-id="${Lib.curId}"]`);
-  if(t&&c)drawTake(c,t,Lib.audio.currentTime); requestAnimationFrame(libTick);
+  if(!Lib.audio||Lib.audio.paused)return; const t=Lib.map.get(Lib.curId), c=$(`#lib canvas[data-id="${Lib.curId}"], #slib canvas[data-id="${Lib.curId}"]`);
+  if(t&&c)(t.kind==='sing'?drawSingTake:drawTake)(c,t,Lib.audio.currentTime); requestAnimationFrame(libTick);
 }
 function wireLibrary(){
   $('#libClean').onclick=()=>{ const r=$('#libCleanRow'); r.hidden=!r.hidden; };
   $$('#libCleanRow .pill').forEach(b=>b.onclick=async()=>{
     const all=b.dataset.c==='all'; if(!confirm(all?'Delete ALL recordings and their audio files? This cannot be undone.':'Delete every recording older than 30 days?'))return;
     if(Lib.audio){Lib.audio.pause();Lib.audio=null;Lib.curId=null}
-    const r=await Store.call('POST','/api/takes/cleanup',all?{all:true}:{older_than_days:30});
+    const r=await Store.call('POST','/api/takes/cleanup',all?{all:true,kind:'talk'}:{older_than_days:30,kind:'talk'});
     toast(r?`Deleted ${r.deleted} recording${r.deleted===1?'':'s'}, freed ${mb(r.freed)}`:'Clean up failed'); $('#libCleanRow').hidden=true; renderLibrary();
   });
 }
