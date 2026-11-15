@@ -7,7 +7,7 @@ function sessStats(fr){
   return {vt,pct:vt?it/vt*100:0,avg:vt?sum/vt:0,best,res:rn?rs/rn:null};
 }
 function renderSessStats(){
-  const s=sessStats(Rec.frames); $('#sessStats').innerHTML=[['In zone',vt0(s.pct)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',s.best.toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('');
+  const s=sessStats(Rec.frames); $('#sessStats').innerHTML=[['In zone',vt0(s.pct)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',s.best.toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat" title="${esc(STAT_HELP[k]||'')}"><b>${v}</b><small>${k}</small></div>`).join('');
 }
 const vt0=v=>Math.round(v);
 let liveActive=false;
@@ -39,7 +39,7 @@ function wireLive(){
 let liveWanted=false;
 function startRec(){
   if(Rec.audio){Rec.audio.pause();Rec.audio=null} Rec.blob=null; Rec.seek=null;
-  Rec.on=true; Rec.t0=now(); Rec.frames=[]; Rec.dur=0; $('#btnRec').textContent='Stop'; $('#btnRec').classList.add('rec'); $('#btnPlay').disabled=true;
+  $('#coachRec').innerHTML=''; $('#coachBox').innerHTML=''; Rec.on=true; Rec.t0=now(); Rec.frames=[]; Rec.dur=0; $('#btnRec').textContent='Stop'; $('#btnRec').classList.add('rec'); $('#btnPlay').disabled=true;
   Mic.startRec(); Rec.unsub=Mic.sub(fr=>{Rec.frames.push({t:fr.t-Rec.t0,dt:fr.dt,f:fr.f,res:fr.res})});
   Rec.stats=setInterval(renderSessStats,400);
 }
@@ -50,6 +50,7 @@ async function stopRec(){
   const s=sessStats(Rec.frames); st.secs+=s.vt; save();
   if(b&&Rec.frames.length&&Rec.dur>=1){ await saveTake(b,Rec.frames,Rec.dur,s); $('#sessTime').textContent='Saved to My recordings below ('+Rec.dur.toFixed(1)+'s). Click the graph to jump around.'; }
   else $('#sessTime').textContent=Rec.frames.length?'Too short to save (under 1 second).':'Nothing was recorded.';
+  if(Rec.dur>=1&&Rec.frames.length){ const c=coach(Rec.frames,Rec.dur,[st.low,st.high],st.res); $('#coachRec').innerHTML=coachHTML(c); Rec.coach=c; }
 }
 
 
@@ -95,4 +96,5 @@ async function quickCheck(){
   const t0=now(), D=10; while(now()-t0<D&&!QC.stop){ $('#qFill').style.width=((now()-t0)/D*100)+'%'; await new Promise(r=>setTimeout(r,100)); }
   await stopRec(); QC.on=false; btn.textContent='Quick check (10 s)'; $('#qBar').hidden=true;
   const s=sessStats(Rec.frames); $('#sayMsg').textContent=s.vt<0.8?'I barely heard anything. Try again a bit closer or louder.':`Quick check: ${Math.round(s.pct)}% in your zone, average ${Math.round(s.avg)} Hz${s.res!=null?', resonance '+Math.round(s.res):''}. Saved to My recordings.`;
+  if(Rec.coach&&s.vt>=.8)$('#coachBox').innerHTML=coachHTML(Rec.coach);
 }

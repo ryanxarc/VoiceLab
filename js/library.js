@@ -69,13 +69,15 @@ async function renderLibrary(){
     const d=dayLabel(t.ts); if(d!==cur){ h+=`<h4 class="day-h">${d}</h4>`; cur=d; }
     const s=t.stats;
     h+=`<div class="take" data-id="${t.id}"><div class="take-top"><div><b>${stamp(t.ts)}</b><small title="${t.file}">${fmtDur(t.dur)} · zone ${t.zone[0]}–${t.zone[1]} Hz · ${mb(t.bytes||0)}</small></div><div class="take-btns"><button class="btn sm" data-a="play" style="box-shadow:0 4px 0 var(--blue-d)">Play</button><a class="btn ghost sm" data-a="dl" href="${recUrl(t)}" download="${t.file.split('/').pop()}">Download</a><button class="btn ghost sm" data-a="del">Delete</button></div></div>
-    <div class="stats">${[['In zone',Math.round(s.pct||0)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',(s.best||0).toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('')}</div>
+    <div class="stats">${[['In zone',Math.round(s.pct||0)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',(s.best||0).toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat" title="${esc(STAT_HELP[k]||'')}"><b>${v}</b><small>${k}</small></div>`).join('')}</div>
+    <div class="coachslot" data-id="${t.id}"><button class="btn ghost sm" data-a="tips">Feedback</button></div>
     <canvas class="mini-g" data-id="${t.id}"></canvas></div>`;
   });
   el.innerHTML=h;
   $$('#lib .take').forEach(row=>{ const id=+row.dataset.id;
     row.querySelector('[data-a=play]').onclick=()=>playTake(id);
     row.querySelector('[data-a=del]').onclick=async()=>{ if(!confirm('Delete this recording? The audio file is removed too.'))return; if(Lib.curId===id&&Lib.audio){Lib.audio.pause();Lib.audio=null;Lib.curId=null} await Store.call('DELETE','/api/takes/'+id); renderLibrary(); };
+    row.querySelector('[data-a=tips]').onclick=()=>{ const t=Lib.map.get(id),slot=row.querySelector('.coachslot'); slot.innerHTML=coachHTML(coach(ptsFrames(t),t.dur,t.zone,t.resT)); };
     const cv=row.querySelector('canvas'); cv.onclick=e=>{ const t=Lib.map.get(id),r=cv.getBoundingClientRect(); playTake(id,clamp((e.clientX-r.left)/r.width*t.dur,0,t.dur)); };
   });
   $$('#lib canvas.mini-g').forEach(c=>drawTake(c,Lib.map.get(+c.dataset.id),null));

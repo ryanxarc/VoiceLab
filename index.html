@@ -40,6 +40,7 @@
         <p class="saytxt" id="sayTxt" aria-live="polite">Press <b>New sentence</b> to get something to say.</p>
         <div class="row"><button class="btn pink sm" id="btnSay">New sentence</button><button class="btn sm" id="btnQuick">Quick check (10 s)</button><span class="mini" id="sayMsg" style="margin:0"></span></div>
         <div class="qbar" id="qBar" hidden><i id="qFill"></i></div>
+        <div id="coachBox"></div>
       </div>
       <div class="panel scope-panel"><canvas id="liveScope"></canvas><div class="idle" id="scopeIdle"><div>Press <b>Start listening</b> and say something.<br>Your zone is shaded pink.</div></div></div>
       <div class="readouts">
@@ -53,6 +54,7 @@
           <div class="stats" id="sessStats"></div>
           <canvas id="sessGraph"></canvas>
           <div class="sess-ctl"><button class="btn ghost sm" id="btnPlay" disabled>Play back</button><span class="mini" id="sessTime" style="margin:0">Press Record to capture a take.</span></div>
+          <div id="coachRec"></div>
         </div>
       </div>
       <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">My recordings</h3><div class="row" style="gap:10px"><span class="mini" id="libCount" style="margin:0"></span><button class="btn ghost sm" id="libClean">Clean up</button></div></div>
@@ -121,6 +123,7 @@
 <script src="js/draw.js"></script>
 <script src="js/live.js"></script>
 <script src="js/library.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/warmups.js"></script>
 <script src="js/profile.js"></script>

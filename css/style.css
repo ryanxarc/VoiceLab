@@ -335,3 +335,11 @@ input[type=date]{padding:10px 12px;border-radius:12px;border:2px solid var(--lin
 .saytxt{font-family:var(--disp);font-size:1.6rem;font-weight:700;line-height:1.3;margin:6px 0 14px;min-height:2.6em}
 .qbar{height:8px;background:var(--bg2);border-radius:99px;margin-top:12px;overflow:hidden} .qbar i{display:block;height:100%;width:0;background:var(--pink)}
 .support{margin-top:30px} .support a.btn{text-decoration:none}
+
+.coach{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--bg2);border:2px solid var(--line)} .coach.good{border-color:var(--good)}
+.coach>b{font-family:var(--disp);font-size:1.1rem}
+.coach ul{list-style:none;margin:8px 0 0;display:grid;gap:8px}
+.coach li{padding:8px 10px 8px 12px;border-left:4px solid var(--line2);border-radius:6px;background:var(--card);cursor:help;font-weight:700}
+.coach li.k-pitch{border-color:var(--pink)} .coach li.k-res{border-color:var(--blue)} .coach li.k-ease{border-color:var(--warn)} .coach li.k-flow{border-color:var(--good)}
+.coach .why{display:none;margin-top:4px;color:var(--mute);font-weight:700} .coach li:hover .why,.coach li:focus .why,.coach li.open .why{display:block}
+.coachslot{margin-top:10px} .stat[title]{cursor:help}
