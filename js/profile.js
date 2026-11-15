@@ -27,7 +27,7 @@ function renderMe(){
    <div class="row"><label>Unlock all lessons</label><button class="switch ${st.unlockAll?'on':''}" id="swUnlock" role="switch" aria-checked="${st.unlockAll}" aria-label="Unlock all lessons"></button></div>
    <div class="row"><button class="btn ghost sm" id="btnReset">Reset all progress</button></div>
   </div>
-  <p class="mini" style="margin-top:14px">${Store.ok?'Everything is saved on this computer in <b>'+Store.dir+'</b> (recordings) and data/voicelab.db (progress, awards, settings). Nothing is uploaded anywhere.':'Not connected to the Voicelab server, so nothing is being saved.'}</p>`;
+  <p class="mini" style="margin-top:14px">${Store.ok?'Everything is saved on this computer in <b>'+Store.dir+'</b> (recordings) and data/voicelab.db (progress, awards, settings). Nothing is uploaded anywhere.':'Not connected to the Voicelab server, so nothing is being saved.'}</p>${supportHTML()}`;
   $$('#presets .pill').forEach(b=>b.onclick=()=>{st.low=+b.dataset.a;st.high=+b.dataset.b;save();renderMe();toast('Zone set to '+st.low+'–'+st.high+' Hz')});
   const zone=()=>{const a=+$('#inLow').value,b=+$('#inHigh').value; if(a>=80&&b>a+15&&b<=520){st.low=a;st.high=b;save();$$('#presets .pill').forEach(p=>p.classList.toggle('on',+p.dataset.a===a&&+p.dataset.b===b))}};
   $('#inLow').onchange=zone; $('#inHigh').onchange=zone;

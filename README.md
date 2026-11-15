@@ -43,7 +43,7 @@ Body settings (units, HRT start date, reminders, skin notes, product shelf, skil
     js/core.js       helpers, state, server client, sounds
     js/audio.js      pitch and resonance detection, microphone
     js/draw.js       scope, resonance map, session graph
-    js/live.js       Live tab and recording
+    js/live.js       Practice tab: scope, recording, sentence generator, quick check
     js/library.js    My recordings
     js/lessons.js    lesson path and exercises
     js/warmups.js    animated warm-ups

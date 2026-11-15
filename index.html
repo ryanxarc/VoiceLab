@@ -27,7 +27,7 @@
 
     <section class="view" id="v-live" hidden>
       <div class="live-head">
-        <header style="margin:0"><h1>Live scope</h1><p class="sub">Talk or hum. The glowing dot is your voice right now.</p></header>
+        <header style="margin:0"><h1>Practice</h1><p class="sub">A quick check any time: get a sentence, say it, and watch where your voice lands. The glowing dot is you, live.</p></header>
         <div class="live-actions">
           <button class="btn" id="btnMic">Start listening</button>
           <button class="btn pink" id="btnRec" disabled>Record</button>
@@ -35,6 +35,12 @@
       </div>
       <div id="micWarn" class="warn" hidden></div>
       <div id="baseWarn" class="warn" hidden><b>Resonance is not calibrated yet.</b> A one-minute baseline makes the resonance number mean something for your voice. <button class="btn sm" id="btnBase" style="margin-left:8px">Set my baseline</button></div>
+      <div class="panel sayer" id="sayer">
+        <div class="seg" id="sayModes"></div>
+        <p class="saytxt" id="sayTxt" aria-live="polite">Press <b>New sentence</b> to get something to say.</p>
+        <div class="row"><button class="btn pink sm" id="btnSay">New sentence</button><button class="btn sm" id="btnQuick">Quick check (10 s)</button><span class="mini" id="sayMsg" style="margin:0"></span></div>
+        <div class="qbar" id="qBar" hidden><i id="qFill"></i></div>
+      </div>
       <div class="panel scope-panel"><canvas id="liveScope"></canvas><div class="idle" id="scopeIdle"><div>Press <b>Start listening</b> and say something.<br>Your zone is shaded pink.</div></div></div>
       <div class="readouts">
         <div class="read"><small>Pitch</small><div class="big"><span id="rHz">–</span><em id="rNote"></em></div><span class="zonechip" id="rZone">quiet</span></div>

@@ -82,3 +82,11 @@ let AC=null; const getCtx=()=>{ if(Mic.ctx) return Mic.ctx; if(!AC) AC=new (wind
 function tone(f,dur=.15,type='sine',vol=.12,when=0){ if(!st.sound) return; try{ const c=getCtx(), o=c.createOscillator(), g=c.createGain(); o.type=type;o.frequency.value=f; const t=c.currentTime+when; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.05);}catch(e){} }
 const sfx={ok(){tone(660,.12,'triangle');tone(880,.2,'triangle',.12,.1)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.13,i*.09))},tick(){tone(520,.06,'triangle',.07)}};
 
+
+/* ---------- support line (shown on Profile and Body) ---------- */
+function supportHTML(){
+  return `<div class="panel support"><h3>Need someone to talk to?</h3>
+  <p class="mini" style="margin:0 0 10px">Trans Lifeline is a peer support line run by trans people, for trans and questioning people. You can call even if it isn't a crisis. It's anonymous and confidential.</p>
+  <div class="row" style="gap:10px"><a class="btn sm" href="tel:+18775658860">US: 877-565-8860</a><a class="btn ghost sm" href="tel:+18773306366">Canada: 877-330-6366</a><a class="btn ghost sm" href="tel:988">988 (US crisis line)</a><a class="btn ghost sm" href="https://translifeline.org/" target="_blank" rel="noopener noreferrer">translifeline.org</a></div>
+  <p class="mini">Hours can change, so check their site. If you're in immediate danger, call your local emergency number.</p></div>`;
+}

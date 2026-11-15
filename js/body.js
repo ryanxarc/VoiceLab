@@ -13,7 +13,7 @@ async function renderBody(){ if(!B.loaded)await loadEntries(); paintBody(); }
 function paintBody(){
   stopMirror(); if(typeof stopMk==='function')stopMk();
   $('#v-body').innerHTML=`<header><h1>Body</h1><p class="sub">An optional toolkit. Take what helps, skip what doesn't, and go at your own pace.</p></header>
-  <div class="seg btabs" id="bTabs">${BTABS.map(([k,n])=>`<button class="pill ${B.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div><div id="bPane"></div>`;
+  <div class="seg btabs" id="bTabs">${BTABS.map(([k,n])=>`<button class="pill ${B.tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}</div><div id="bPane"></div>${supportHTML()}`;
   $$('#bTabs button').forEach(b=>b.onclick=()=>{B.tab=b.dataset.t;paintBody()});
   ({move:paintMove,track:paintTrack,time:paintTime,makeup:paintMakeup})[B.tab]();
 }
