@@ -37,10 +37,17 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
     try{
       this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     }catch(e){ micError(e); return false; }
-    this.ctx=new (window.AudioContext||window.webkitAudioContext)(); await this.ctx.resume();
-    const src=this.ctx.createMediaStreamSource(this.stream);
-    this.an=this.ctx.createAnalyser(); this.an.fftSize=4096; this.an.smoothingTimeConstant=0;
-    src.connect(this.an); this.buf=new Float32Array(4096); this.on=true; this.lastProc=now(); this.hist=[]; this.med=[]; this.res=null;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      let sr=0; try{ sr=this.stream.getAudioTracks()[0].getSettings().sampleRate||0 }catch(e){}
+      // Firefox refuses to connect a mic whose sample rate differs from the context, so match it
+      try{ this.ctx=sr?new AC({sampleRate:sr}):new AC(); }catch(e){ this.ctx=new AC(); }
+      await this.ctx.resume();
+      const src=this.ctx.createMediaStreamSource(this.stream);
+      this.an=this.ctx.createAnalyser(); this.an.fftSize=4096; this.an.smoothingTimeConstant=0;
+      src.connect(this.an); this.buf=new Float32Array(4096);
+    }catch(e){ try{this.stream.getTracks().forEach(t=>t.stop())}catch(_){} this.stream=null; micError(e); return false; }
+    this.on=true; this.lastProc=now(); this.hist=[]; this.med=[]; this.res=null;
     const loop=()=>{ if(!this.on) return; requestAnimationFrame(loop); const t=now(); if(t-this.lastProc<0.027) return; const dt=Math.min(t-this.lastProc,0.1); this.lastProc=t; this.proc(t,dt); };
     loop(); micOK(); return true;
   },
@@ -70,8 +77,8 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
 };
 let micErrShown=false;
 function micError(e){
-  const msg=(e&&e.name==='NotAllowedError')?'The browser blocked the microphone. Click the lock icon next to the address bar, allow the microphone, then try again.':(e&&e.name==='NotFoundError')?'No microphone found. Plug one in or pick one in your browser settings.':'Could not open the microphone. If you opened this file by double-clicking, try Chrome, Edge or Firefox, or run a tiny local server (python3 -m http.server) and open localhost.';
-  toast(msg); const w=$('#micWarn'); w.textContent=msg; w.hidden=false;
+  const msg=(e&&e.name==='NotAllowedError')?'The browser blocked the microphone. Click the lock icon next to the address bar, allow the microphone, then try again.':(e&&e.name==='NotFoundError')?'No microphone found. Plug one in or pick one in your browser settings.':(e&&e.name==='NotReadableError')?'Another app is using the microphone. Close it and try again.':'Could not open the microphone. If you opened this file by double-clicking, try Chrome, Edge or Firefox, or run a tiny local server (python3 -m http.server) and open localhost.';
+  const full=msg+(e&&e.name?' ('+e.name+(e.message?': '+e.message:'')+')':''); toast(full); const w=$('#micWarn'); w.textContent=full; w.hidden=false;
 }
 function micOK(){ $('#micWarn').hidden=true; $('#btnMic').textContent='Stop listening'; $('#btnMic').classList.add('ghost'); $('#btnRec').disabled=false; $('#scopeIdle').hidden=true; }
 function micOff(){ $('#btnMic').textContent='Start listening'; $('#btnMic').classList.remove('ghost'); if(!Rec.on)$('#btnRec').disabled=true; $('#scopeIdle').hidden=false; }
