@@ -357,3 +357,6 @@ input[type=date]{padding:10px 12px;border-radius:12px;border:2px solid var(--lin
 .scard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;cursor:pointer} .scard.on{border-color:#ffd166}
 .scard b{font-family:var(--disp);font-size:1.15rem;display:block} .scard small{color:var(--mute);font-weight:700} .scard a{color:var(--blue)}
 .savatar{border-radius:50%;object-fit:cover;flex:none}
+
+.lkitem{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg2)} .lkitem:hover{border-color:var(--blue)} .lkitem small{display:block;color:var(--mute);font-weight:700}
+.lkdetail{margin-top:12px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg2)}

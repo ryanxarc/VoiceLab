@@ -2,6 +2,7 @@
 """Voicelab local server: serves the app, keeps data in SQLite, saves recordings to ./recordings.
 Standard library only. Listens on 127.0.0.1 so nothing is reachable from other computers."""
 import json, os, re, sqlite3, sys, time, mimetypes
+import urllib.request, urllib.parse
 from contextlib import contextmanager
 from datetime import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -90,6 +91,44 @@ def init():
         for tid, name, vars_ in THEMES:
             c.execute('INSERT OR IGNORE INTO themes(id,name,vars) VALUES(?,?,?)', (tid, name, json.dumps(vars_)))
         c.execute('PRAGMA user_version=4')
+
+
+WIKI = 'https://en.wikipedia.org/w/api.php'
+VOICE_RE = re.compile(r'\b(coloratura soprano|lyric soprano|dramatic soprano|mezzo-soprano|mezzo soprano|soprano|contralto|countertenor|alto|tenor|baritone|bass-baritone|bass)\b', re.I)
+NOTE_RE = re.compile(r'\b([A-G][\u266f\u266d#b]?\d)\s*(?:to|\u2013|\u2014|\u2212|-)\s*([A-G][\u266f\u266d#b]?\d)\b')
+CTX_RE = re.compile(r'vocal|voice|range|octave|sing|singer|soprano|contralto|tenor|baritone|mezzo', re.I)
+
+
+def wiki_get(params):
+    url = WIKI + '?' + urllib.parse.urlencode({**params, 'format': 'json', 'formatversion': '2'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'Voicelab/1.0 (local voice-training app)'})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return json.loads(r.read(3_000_000))
+    except Exception:
+        raise ApiError(502, 'Could not reach Wikipedia. Check your internet connection.')
+
+
+def parse_vocal(text):
+    """Pull voice-type words and note ranges out of plain article text, with the sentence each came from."""
+    out = {'voice': [], 'ranges': [], 'notes': []}
+    seen = set()
+    for sent in re.split(r'(?<=[.!?])\s+', text.replace('\n', ' ')):
+        if not CTX_RE.search(sent):
+            continue
+        sn = sent.strip()[:280]
+        for a, b in NOTE_RE.findall(sent):
+            if (a, b) not in seen:
+                seen.add((a, b)); out['ranges'].append({'lo': a, 'hi': b, 'sentence': sn})
+        vm = [m.lower() for m in VOICE_RE.findall(sent)]
+        if vm and re.search(r'vocal|voice|sing|range', sent, re.I):
+            for v in vm:
+                if v not in out['voice']:
+                    out['voice'].append(v)
+            if len(out['notes']) < 3 and re.search(r'range|voice|vocal|octave', sent, re.I):
+                out['notes'].append(sn)
+    out['ranges'] = out['ranges'][:5]
+    return out
 
 
 class ApiError(Exception):
@@ -340,6 +379,26 @@ class H(BaseHTTPRequestHandler):
             for t in ('progress', 'xp_log', 'awards'):
                 c.execute(f'DELETE FROM {t} WHERE profile_id=?', (pid,))
             return self.send_json({'ok': True})
+
+        # ---- singer lookup (asks Wikipedia; only the name typed by the user is sent)
+        if p == '/api/lookup' and m == 'GET':
+            if self.headers.get('X-Voicelab') != '1':
+                raise ApiError(403, 'Missing header')
+            title = (q.get('title') or [''])[0].strip()[:120]
+            term = (q.get('q') or [''])[0].strip()[:80]
+            if title:
+                d = wiki_get({'action': 'query', 'prop': 'extracts|info', 'inprop': 'url', 'explaintext': '1', 'redirects': '1', 'titles': title})
+                pages = (d.get('query') or {}).get('pages') or []
+                if not pages or pages[0].get('missing'):
+                    raise ApiError(404, 'No such article')
+                pg = pages[0]; res = parse_vocal(pg.get('extract') or '')
+                res.update({'title': pg.get('title'), 'url': pg.get('fullurl')})
+                return self.send_json(res)
+            if len(term) < 2:
+                raise ApiError(400, 'Type a name to look up')
+            d = wiki_get({'action': 'query', 'generator': 'search', 'gsrsearch': term + ' singer', 'gsrlimit': '6', 'prop': 'pageprops|extracts', 'ppprop': 'wikibase-shortdesc', 'exintro': '1', 'explaintext': '1', 'exlimit': 'max', 'exchars': '200'})
+            pages = sorted((d.get('query') or {}).get('pages') or [], key=lambda x: x.get('index', 99))
+            return self.send_json([{'title': x.get('title'), 'desc': ((x.get('pageprops') or {}).get('wikibase-shortdesc') or '')[:140]} for x in pages])
 
         # ---- body entries (measurements, sizes, hair sessions, milestones, looks, goals)
         if p == '/api/entries' and m == 'GET':

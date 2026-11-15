@@ -2,7 +2,7 @@
 /* ---------- Sing: range finder, note practice, sing-along songs, singer references ---------- */
 const f2m=f=>69+12*Math.log2(f/440), m2f=m=>440*Math.pow(2,(m-69)/12);
 const mName=m=>{const r=Math.round(m);return NOTE[((r%12)+12)%12]+(Math.floor(r/12)-1)};
-const nameToM=s=>{const m=String(s).match(/^([A-G])([#♯b]?)(-?\d)$/); if(!m)return null; const pc={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='b'?-1:m[2]?1:0); return (+m[3]+1)*12+pc};
+const nameToM=s=>{const m=String(s).match(/^([A-G])([#♯b♭]?)(-?\d)$/); if(!m)return null; const pc={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+((m[2]==='b'||m[2]==='♭')?-1:m[2]?1:0); return (+m[3]+1)*12+pc};
 const isBlack=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
 const oct=(a,b)=>{const o=(b-a)/12;return (Math.round(o*10)/10)+' octave'+(Math.abs(o-1)<.05?'':'s')};
 const KB={lo:36,hi:84};   // C2 to C6
@@ -220,7 +220,7 @@ const REF_SINGERS=[
 const hue=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h};
 const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
 const singerAvatar=(name,photo,size=56)=>photo?`<img class="savatar" src="/photos/${encodeURIComponent(photo)}" alt="" style="width:${size}px;height:${size}px">`:`<span class="avatar" style="--c:hsl(${hue(name)} 70% 75%);width:${size}px;height:${size}px;font-size:${size*.4}px">${esc(initials(name))}</span>`;
-function allSingers(){ const ents=byType('singer'); return REF_SINGERS.map(s=>{const o=ents.find(e=>e.data.ref===s.id); return {...s,m0:nameToM(s.lo),m1:nameToM(s.hi),photo:o&&o.data.photo,eid:o&&o.id,builtin:true}}).concat(ents.filter(e=>!e.data.ref).map(e=>({id:'c'+e.id,eid:e.id,name:e.data.name,lo:e.data.lo,hi:e.data.hi,m0:nameToM(e.data.lo),m1:nameToM(e.data.hi),basis:e.data.notes||'Added by you.',srcs:[],photo:e.data.photo,builtin:false}))); }
+function allSingers(){ const ents=byType('singer'); return REF_SINGERS.map(s=>{const o=ents.find(e=>e.data.ref===s.id); return {...s,m0:nameToM(s.lo),m1:nameToM(s.hi),photo:o&&o.data.photo,eid:o&&o.id,builtin:true}}).concat(ents.filter(e=>!e.data.ref).map(e=>({id:'c'+e.id,eid:e.id,name:e.data.name,lo:e.data.lo,hi:e.data.hi,m0:nameToM(e.data.lo),m1:nameToM(e.data.hi),basis:e.data.notes||'Added by you.',srcs:e.data.src?[['Wikipedia',e.data.src]]:[],photo:e.data.photo,builtin:false}))); }
 const noteOpts=(sel)=>{let h='';for(let m=KB.lo-12;m<=KB.hi+12;m++)h+=`<option ${mName(m)===sel?'selected':''}>${mName(m)}</option>`;return h};
 function overlapLine(s){ const r=myRange(); if(!r||s.m0==null)return 'Run the Range finder to compare your range with theirs.'; const a=Math.max(s.m0,r.full[0]),b=Math.min(s.m1,r.full[1]), ov=Math.max(0,b-a), span=s.m1-s.m0||1, ca=Math.max(s.m0,r.comfy[0]), cb=Math.min(s.m1,r.comfy[1]), cov=Math.max(0,cb-ca);
   const shift=Math.round(((s.m0+s.m1)/2)-((r.full[0]+r.full[1])/2)); const dir=shift===0?'about the same place':`about ${Math.abs(shift)} semitone${Math.abs(shift)===1?'':'s'} ${shift>0?'higher':'lower'} than yours`; return `Your comfortable range covers about ${Math.round(cov/span*100)}% of theirs, and your stretch range about ${Math.round(ov/span*100)}%. Their range sits ${dir}.`; }
@@ -230,6 +230,8 @@ function paintSingers(){
   <div class="singers">${list.map(s=>`<div class="scard ${s.id===SG.sel?'on':''}" data-id="${s.id}"><div class="row" style="flex-wrap:nowrap;gap:12px">${singerAvatar(s.name,s.photo)}<div><b>${esc(s.name)}</b><small>${s.lo}–${s.hi}${s.m0!=null?' · '+oct(s.m0,s.m1):''}</small></div></div>
    <p class="mini">${esc(s.basis)}</p>${s.srcs.length?`<p class="mini">${s.srcs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join(' · ')}</p>`:''}
    <div class="row" style="gap:8px"><label class="btn ghost sm" for="ph-${s.id}" style="cursor:pointer">${s.photo?'Change photo':'Add my own photo'}</label><input type="file" id="ph-${s.id}" accept="image/png,image/jpeg,image/webp" hidden data-id="${s.id}">${s.photo?`<button class="btn ghost sm" data-a="nophoto" data-id="${s.id}">Remove photo</button>`:''}${s.builtin?'':`<button class="btn ghost sm" data-a="delsinger" data-id="${s.id}">Delete</button>`}</div></div>`).join('')}</div>
+  <h2 class="sec">Look up a singer</h2><div class="panel"><div class="row"><input type="text" id="lkQ" placeholder="Singer's name" style="min-width:220px"><button class="btn sm" id="lkGo">Search Wikipedia</button></div>
+   <p class="mini">This sends only the name you type to Wikipedia, and reads back any voice type or note range the article states. Many articles don't give exact notes. For a bigger ranges database you can browse, see <a href="https://singingcarrots.com/" target="_blank" rel="noopener noreferrer">Singing Carrots</a>.</p><div id="lkRes"></div></div>
   <h2 class="sec">Add a singer</h2><div class="panel"><div class="row"><input type="text" id="sgName" placeholder="Name" style="min-width:180px"><label for="sgLo" style="min-width:auto">Low</label><select id="sgLo" style="min-width:90px">${noteOpts('A2')}</select><label for="sgHi" style="min-width:auto">High</label><select id="sgHi" style="min-width:90px">${noteOpts('A4')}</select></div>
    <div class="row" style="margin-top:10px"><input type="text" id="sgNotes" placeholder="Where the range came from (optional)" style="min-width:300px"><button class="btn sm" id="sgAdd">Add</button></div></div>`;
   const b=[{a:sel.m0,b:sel.m1,c:'#ffd166',label:sel.name+' '+sel.lo+'–'+sel.hi}]; drawKeys($('#kbdS'),{bands:b.concat(bandsFor())});
@@ -238,10 +240,33 @@ function paintSingers(){
     const r=await fetch('/api/photos?ext='+ext,{method:'POST',headers:{'X-Voicelab':'1','X-Profile':String(st.pid||''),'Content-Type':'application/octet-stream'},body:f}); if(!r.ok){toast('Could not save the photo.');return} const {file}=await r.json(); await setSingerPhoto(inp.dataset.id,file); paintSingers(); });
   $$('[data-a=nophoto]').forEach(bt=>bt.onclick=async()=>{ await setSingerPhoto(bt.dataset.id,null); paintSingers(); });
   $$('[data-a=delsinger]').forEach(bt=>bt.onclick=async()=>{ const s=list.find(x=>x.id===bt.dataset.id); if(!confirm('Delete '+s.name+'?'))return; await delEntry(s.eid); SG.sel=null; paintSingers(); });
+  $('#lkGo').onclick=wikiSearch; $('#lkQ').onkeydown=e=>{if(e.key==='Enter')wikiSearch()};
   $('#sgAdd').onclick=async()=>{ const n=$('#sgName').value.trim(), lo=$('#sgLo').value, hi=$('#sgHi').value; if(!n){toast('Type a name.');return} if(nameToM(lo)>=nameToM(hi)){toast('The high note should be above the low note.');return} if(await addEntry('singer',today(),{name:n.slice(0,60),lo,hi,notes:$('#sgNotes').value.trim().slice(0,200)})){SG.sel='c'+B.entries[B.entries.length-1].id; paintSingers();} };
 }
 async function setSingerPhoto(id,file){
   const s=allSingers().find(x=>x.id===id); if(!s)return;
   if(s.builtin){ if(s.eid){ if(file){ await Store.call('PUT','/api/entries/'+s.eid,{day:today(),data:{ref:id,photo:file}}); const e=B.entries.find(x=>x.id===s.eid); e.data={ref:id,photo:file}; } else await delEntry(s.eid); } else if(file) await addEntry('singer',today(),{ref:id,photo:file}); }
   else { const e=B.entries.find(x=>x.id===s.eid); const d={...e.data}; if(file)d.photo=file; else delete d.photo; await Store.call('PUT','/api/entries/'+s.eid,{day:e.day,data:d}); e.data=d; }
+}
+
+/* ---------- Wikipedia lookup ---------- */
+async function wikiSearch(){
+  const q=$('#lkQ').value.trim(), box=$('#lkRes'); if(q.length<2)return; box.innerHTML='<p class="mini">Searching…</p>';
+  const r=await Store.call('GET','/api/lookup?q='+encodeURIComponent(q));
+  if(!Array.isArray(r)){ box.innerHTML='<p class="mini">Could not reach Wikipedia. Check your internet connection and that the Voicelab server is running.</p>'; return }
+  box.innerHTML=r.length?r.map((x,i)=>`<button class="lkitem" data-i="${i}"><b>${esc(x.title)}</b><small>${esc(x.desc)}</small></button>`).join(''):'<p class="mini">No matches.</p>';
+  $$('#lkRes .lkitem').forEach(b=>b.onclick=()=>wikiDetail(r[+b.dataset.i].title));
+}
+async function wikiDetail(title){
+  const box=$('#lkRes'); box.innerHTML='<p class="mini">Reading the article…</p>'; const d=await Store.call('GET','/api/lookup?title='+encodeURIComponent(title));
+  if(!d||d.error){ box.innerHTML='<p class="mini">Could not read that article.</p>'; return }
+  const clamp1=m=>m==null?null:clamp(m,KB.lo-12,KB.hi+12), first=d.ranges.map(r=>({a:clamp1(nameToM(r.lo)),b:clamp1(nameToM(r.hi)),r})).find(x=>x.a!=null&&x.b!=null&&x.a<x.b);
+  box.innerHTML=`<div class="lkdetail"><h3 style="margin:0">${esc(d.title)}</h3>
+   ${d.voice.length?`<p class="mini">Voice type mentioned: <b>${esc(d.voice.join(', '))}</b></p>`:'<p class="mini">The article doesn\'t name a voice type.</p>'}
+   ${d.ranges.length?d.ranges.map(x=>`<p class="mini"><b>${esc(x.lo)} to ${esc(x.hi)}</b>: ${esc(x.sentence)}</p>`).join(''):'<p class="mini">The article doesn\'t state a note range.'+(d.notes.length?' Closest mentions:':'')+'</p>'+d.notes.map(n=>`<p class="mini">${esc(n)}</p>`).join('')}
+   <p class="mini">Check the wording above, since a note range in an article is sometimes about one song instead of the singer. Pick the range you want to save:</p>
+   <div class="row"><label for="lkLo" style="min-width:auto">Low</label><select id="lkLo" style="min-width:90px">${noteOpts(first?mName(first.a):'A2')}</select><label for="lkHi" style="min-width:auto">High</label><select id="lkHi" style="min-width:90px">${noteOpts(first?mName(first.b):'A4')}</select><button class="btn sm" id="lkAdd">Save singer</button>${d.url?`<a class="btn ghost sm" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">Open article</a>`:''}</div></div>`;
+  $('#lkAdd').onclick=async()=>{ const lo=$('#lkLo').value, hi=$('#lkHi').value; if(nameToM(lo)>=nameToM(hi)){toast('The high note should be above the low note.');return}
+    const basis=first?'From the Wikipedia article. Check the wording there.':'Range chosen by you'+(d.voice.length?'. Wikipedia mentions: '+d.voice.join(', ')+'.':'.');
+    if(await addEntry('singer',today(),{name:d.title.slice(0,60),lo,hi,notes:basis,src:d.url||''})){SG.sel='c'+B.entries[B.entries.length-1].id; paintSingers();} };
 }
