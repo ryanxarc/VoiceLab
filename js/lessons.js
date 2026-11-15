@@ -111,7 +111,7 @@ const TYPES={
     const inb=p.band==='any'||zoneOf(fr.f)==='target', resOk=!p.res||(fr.res!=null&&fr.res>=st.res);
     if(inb&&resOk){ R.acc+=fr.dt; setHint('Yes! Hold it…','good'); }
     else if(!inb){ const d=dirHint(fr.f)||['Almost…','']; setHint(d[0],d[1]); }
-    else setHint('Brighten it: smile, tongue forward, lift the sound','up');
+    else setHint(resHint(),'up');
     R.p=R.acc/R.need;
     if(R.acc>=R.need){ const e=now()-R.t0, eff=R.need/e; finishRun(R,eff>=.6?3:eff>=.35?2:1); }
   },
@@ -145,7 +145,7 @@ const TYPES={
   init(R){ R.li=0; R.stats=[]; R.cur={v:0,in:0}; R.res=!!R.les.params.res; showLine(R); },
   frame(R,fr){
     if(!fr.voiced)return; R.cur.v+=fr.dt; const inb=zoneOf(fr.f)==='target'&&(!R.res||(fr.res!=null&&fr.res>=st.res)); if(inb)R.cur.in+=fr.dt;
-    const pct=R.cur.v?R.cur.in/R.cur.v:0; if(inb)setHint('In your zone · '+Math.round(pct*100)+'%','good'); else{ const d=dirHint(fr.f); setHint(d?d[0]:'Brighten it a little','up') }
+    const pct=R.cur.v?R.cur.in/R.cur.v:0; if(inb)setHint('In your zone · '+Math.round(pct*100)+'%','good'); else{ const d=dirHint(fr.f); setHint(d?d[0]:resHint(),'up') }
   },
   tick(R,t){ const L=R.les.params.lines[R.li]; if(L&&L.sec){ const left=R.lineEnd-t; const el=$('#lmTimer'); if(el)el.textContent=Math.max(0,Math.ceil(left))+'s'; R.p=(R.li+clamp(1-left/L.sec,0,1))/R.les.params.lines.length; if(left<=0)nextLine(R);} },
   scope:(R,t)=>({frames:R.frames,t,past:8,nowFrac:.84})

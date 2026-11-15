@@ -15,6 +15,7 @@
     <nav id="nav"></nav>
   </aside>
   <header class="top">
+    <button class="chip" id="chProfile" aria-label="Switch profile" style="margin-right:auto"></button>
     <div class="chip fire" id="chStreak"></div>
     <div class="chip xp" id="chXp"></div>
     <div class="ring" id="goalRing" title="Daily goal"><span id="goalTxt"></span></div>
@@ -33,6 +34,7 @@
         </div>
       </div>
       <div id="micWarn" class="warn" hidden></div>
+      <div id="baseWarn" class="warn" hidden><b>Resonance is not calibrated yet.</b> A one-minute baseline makes the resonance number mean something for your voice. <button class="btn sm" id="btnBase" style="margin-left:8px">Set my baseline</button></div>
       <div class="panel scope-panel"><canvas id="liveScope"></canvas><div class="idle" id="scopeIdle"><div>Press <b>Start listening</b> and say something.<br>Your zone is shaded pink.</div></div></div>
       <div class="readouts">
         <div class="read"><small>Pitch</small><div class="big"><span id="rHz">–</span><em id="rNote"></em></div><span class="zonechip" id="rZone">quiet</span></div>
@@ -68,6 +70,12 @@
 <div class="modal" id="lm" hidden>
   <div class="m-top"><button class="iconbtn" id="lmClose" aria-label="Close lesson"></button><div class="bar"><i id="lmBar"></i></div></div>
   <div class="m-body" id="lmBody"></div>
+</div>
+
+<!-- profiles modal -->
+<div class="modal" id="pf" hidden>
+  <div class="m-top"><button class="iconbtn" id="pfClose" aria-label="Close profiles"></button><h3 style="flex:1">Profiles</h3></div>
+  <div class="m-body" id="pfBody"></div>
 </div>
 
 <!-- warmup modal -->
@@ -108,6 +116,8 @@
 <script src="js/lessons.js"></script>
 <script src="js/warmups.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/baseline.js"></script>
 <script src="js/main.js"></script>
 
 </body>

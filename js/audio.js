@@ -47,7 +47,7 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
       this.an=this.ctx.createAnalyser(); this.an.fftSize=4096; this.an.smoothingTimeConstant=0;
       this.gain=this.ctx.createGain(); this.gain.gain.value=st.boost; src.connect(this.gain); this.gain.connect(this.an); this.buf=new Float32Array(4096); this.peak=0; this.t0=now();
     }catch(e){ try{this.stream.getTracks().forEach(t=>t.stop())}catch(_){} this.stream=null; micError(e); return false; }
-    this.on=true; this.lastProc=now(); this.hist=[]; this.med=[]; this.res=null;
+    this.on=true; this.lastProc=now(); this.hist=[]; this.med=[]; this.rx=null;
     const loop=()=>{ if(!this.on) return; requestAnimationFrame(loop); const t=now(); if(t-this.lastProc<0.027) return; const dt=Math.min(t-this.lastProc,0.1); this.lastProc=t; this.proc(t,dt); };
     loop(); micOK(); return true;
   },
@@ -65,9 +65,9 @@ const Mic={ctx:null,an:null,buf:null,on:false,stream:null,subs:new Set(),hist:[]
     else if(t-this.lastVoice>0.18){ this.med=[]; }
     const fm=voiced?median(this.med):0;
     this.n++;
-    if(voiced&&this.n%3===0){ const p=formants(x,this.ctx.sampleRate); if(p.length>=3){ const v=clamp(((p[1]+p[2])/2-1800)/1300*100,0,100); this.res=this.res==null?v:this.res*0.7+v*0.3; } }
-    if(!voiced&&t-this.lastVoice>0.3) this.res=null;
-    const fr={t,dt,f:fm,rms,voiced,res:voiced?this.res:null};
+    if(voiced&&this.n%3===0){ const p=formants(x,this.ctx.sampleRate); if(p.length>=3){ const v=(p[1]+p[2])/2; this.rx=this.rx==null?v:this.rx*0.7+v*0.3; } }
+    if(!voiced&&t-this.lastVoice>0.3) this.rx=null;
+    const rx=voiced?this.rx:null, fr={t,dt,f:fm,rms,voiced,rx,res:rx!=null?mapRes(rx):null};
     this.hist.push(fr); if(this.hist.length>500)this.hist.shift();
     this.subs.forEach(fn=>fn(fr));
   },
@@ -82,6 +82,13 @@ function micError(e){
 }
 function micOK(){ $('#micWarn').hidden=true; $('#btnMic').textContent='Stop listening'; $('#btnMic').classList.add('ghost'); $('#btnRec').disabled=false; $('#scopeIdle').hidden=true; }
 function micOff(){ $('#btnMic').textContent='Start listening'; $('#btnMic').classList.remove('ghost'); if(!Rec.on)$('#btnRec').disabled=true; $('#scopeIdle').hidden=false; }
+
+/* resonance score 0..100. With a baseline: 0 = your everyday voice, 100 = your goal voice. Without: a rough default scale. */
+function mapRes(rx){
+  const b=st.baseline;
+  if(b&&Math.abs(b.goal_rx-b.nat_rx)>=40) return clamp((rx-b.nat_rx)/(b.goal_rx-b.nat_rx)*100,0,100);
+  const v=clamp((rx-1800)/1300*100,0,100); return mascAim()?100-v:v;
+}
 
 /* ---------- zones ---------- */
 function zoneOf(f){ if(!f)return 'none'; if(f>=st.low&&f<=st.high)return 'target'; if(f<st.low)return f>=st.low*0.88?'gray':'low'; return 'high'; }

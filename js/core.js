@@ -6,6 +6,9 @@ const now=()=>performance.now()/1000;
 const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const noteName=f=>{if(!f)return '–';const n=Math.round(12*Math.log2(f/440)+69);return NOTE[((n%12)+12)%12]+(Math.floor(n/12)-1)};
 const semis=(a,b)=>12*Math.log2(a/b);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mascAim=()=>!!(st.profile&&st.profile.aim==='masculine');
+const resHint=()=>mascAim()?'Deepen it: relax your lips, tongue back, a rounder sound':'Brighten it: smile, tongue forward, lift the sound';
 const mt=(a,b,fr)=>a*Math.pow(b/a,fr);
 const ICON={
  flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
@@ -36,7 +39,7 @@ const icon=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="font-size:${s}
 /* ---------- state ---------- */
 const SETTING_KEYS=['low','high','res','gate','boost','goal','sound','unlockAll','theme','secs'];
 const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,theme:'plum',secs:0};
-let st={...DEF,xp:0,streak:0,best:0,xpDay:{},prog:{},awards:{},themes:[]};
+let st={...DEF,xp:0,streak:0,best:0,xpDay:{},prog:{},awards:{},themes:[],pid:0,profile:null,profiles:[],baseline:null};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const shiftDay=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n))};
 const yest=()=>shiftDay(dayKey(),-1);
@@ -49,13 +52,14 @@ const streakNow=()=>{computeStreaks();return st.streak};
 
 /* talks to server.py (settings, progress, XP, awards, themes, recordings all live in its SQLite db) */
 const Store={ok:false,dir:'',
-  async init(){ try{ const r=await fetch('/api/state',{cache:'no-store'}); if(!r.ok)throw 0; this.apply(await r.json()); this.ok=true }catch(e){ this.ok=false } },
+  async init(){ try{ const r=await fetch('/api/state',{cache:'no-store',headers:{'X-Profile':String(st.pid||'')}}); if(!r.ok)throw 0; this.apply(await r.json()); this.ok=true }catch(e){ this.ok=false } },
   apply(d){
-    for(const k of SETTING_KEYS) if(k in d.settings) st[k]=d.settings[k];
+    for(const k of SETTING_KEYS) st[k]=(k in d.settings)?d.settings[k]:DEF[k];
+    st.pid=d.active; st.profile=d.profile; st.profiles=d.profiles; st.baseline=d.profile.baseline||null;
     st.xp=d.xp_total; st.xpDay=d.xp_days; st.prog={}; for(const [k,v] of Object.entries(d.progress)) st.prog[k]={stars:v};
     st.awards=d.awards; st.themes=d.themes; this.dir=d.recordings_dir; computeStreaks(); applyTheme();
   },
-  async call(method,url,body){ if(!this.ok)return null; try{ const r=await fetch(url,{method,headers:{'X-Voicelab':'1','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}); return r.ok?await r.json():null }catch(e){return null} }
+  async call(method,url,body){ if(!this.ok)return null; try{ const r=await fetch(url,{method,headers:{'X-Voicelab':'1','X-Profile':String(st.pid||''),'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}); return r.ok?await r.json():null }catch(e){return null} }
 };
 let saveT; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ const o={}; SETTING_KEYS.forEach(k=>o[k]=st[k]); Store.call('PUT','/api/settings',o) },400); }
 function applyTheme(){ const t=st.themes.find(x=>x.id===st.theme)||st.themes[0]; if(!t)return; for(const [k,v] of Object.entries(t.vars)) document.documentElement.style.setProperty('--'+k,v); }
@@ -64,6 +68,7 @@ function addXP(n,source){
   Store.call('POST','/api/xp',{amount:n,day:k,source:source||''}); refreshTop(); checkAwards();
 }
 function refreshTop(){
+  const pr=st.profile, chip=$('#chProfile'); if(pr&&chip)chip.innerHTML=avatar(pr,26)+'<span>'+esc(pr.name)+'</span>';
   $('#chStreak').innerHTML=icon('flame')+' '+streakNow();
   $('#chXp').innerHTML=icon('bolt')+' '+st.xp+' XP';
   const t=st.xpDay[dayKey()]||0; $('#goalRing').style.setProperty('--p',clamp(t/st.goal*100,0,100)); $('#goalTxt').textContent=t>=st.goal?'✓':Math.round(t/st.goal*100)+'%';

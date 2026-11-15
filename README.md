@@ -16,17 +16,20 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
 
 ## Where your data lives (both are git-ignored)
 
-- `recordings/`  one WAV file per take, named by date and time, e.g. `2026-11-15_17-41-03.wav`
+- `recordings/`  one WAV file per take, named by date and time, e.g. `2026-11-15_17-41-03.wav`.
+  The first profile saves here directly; every other profile gets its own sub-folder (`recordings/sam/`).
 - `data/voicelab.db`  SQLite database
 
 | table      | holds                                             |
 |------------|---------------------------------------------------|
-| settings   | zone, resonance goal, mic boost, theme, daily goal |
-| progress   | best stars per lesson                              |
-| xp_log     | every XP gain with its date (streaks come from this) |
-| awards     | badges and the date each was earned                |
+| profiles   | name, pronouns, voice goal, notes, colour, voice baseline |
+| app_meta   | which profile was used last                        |
+| settings   | per profile: zone, resonance goal, mic boost, theme, daily goal |
+| progress   | per profile: best stars per lesson                 |
+| xp_log     | per profile: every XP gain with its date (streaks come from this) |
+| awards     | per profile: badges and the date each was earned   |
 | themes     | colour themes (seeded on first run)                |
-| takes      | one row per recording: file, stats, pitch trace    |
+| takes      | per profile: one row per recording (file, stats, pitch trace) |
 
 ## Layout
 
@@ -40,10 +43,13 @@ Use another port with `VOICELAB_PORT=9000 ./start.sh`.
     js/library.js    My recordings
     js/lessons.js    lesson path and exercises
     js/warmups.js    animated warm-ups
-    js/profile.js    profile, awards, themes, settings
+    js/profile.js    profile page, awards, themes, settings
+    js/profiles.js   profile switcher, add and delete
+    js/baseline.js   "Set my baseline" calibration for resonance
     js/main.js       navigation and startup
 
 ## Notes
 
 - The server only listens on 127.0.0.1, checks the Host header, and requires a custom header on every write.
+- Resonance is scored against your own baseline: 0 is your everyday voice, 100 is your goal voice (set it in Profile).
 - Pitch uses the YIN algorithm. Resonance is a rough estimate from LPC formants; use it to compare yourself, not as an exact number.

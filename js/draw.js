@@ -64,7 +64,7 @@ function drawResMap(c,frames){
   g.globalAlpha=1; if(last){ const col=(zoneOf(last.f)==='target'&&last.res>=st.res)?'#7be0a6':ZC[zoneOf(last.f)]; g.save(); g.shadowColor=col; g.shadowBlur=22; g.fillStyle=col; g.beginPath(); g.arc(X(last.res),Y(last.f),10,0,7); g.fill(); g.restore(); }
   g.restore();
   g.fillStyle='rgba(169,163,212,.9)'; g.font='800 11px Nunito,system-ui'; g.textAlign='center'; g.textBaseline='alphabetic';
-  g.fillText('darker',L+34,H-9); g.fillText('RESONANCE',L+pw/2,H-9); g.fillText('brighter',W-R-34,H-9);
+  g.fillText(st.baseline?'natural voice':(mascAim()?'brighter':'darker'),L+40,H-9); g.fillText('RESONANCE',L+pw/2,H-9); g.fillText(st.baseline?'goal voice':(mascAim()?'darker':'brighter'),W-R-34,H-9);
   g.save(); g.translate(13,H/2); g.rotate(-Math.PI/2); g.fillText('PITCH (Hz)',0,0); g.restore();
   g.textAlign='right'; g.textBaseline='middle'; [100,150,200,250,300].forEach(h=>{const r=rng(); if(h>r.a*1.05&&h<r.b*.97)g.fillText(h,L-5,Y(h))});
 }

@@ -3,7 +3,7 @@
 const NAV=[['path','Path','map'],['live','Live','pulse'],['warm','Warm-ups','wind'],['me','Profile','user']];
 function show(v){
   $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v); $$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  liveActive=v==='live'; if(liveActive){liveLoop();renderLibrary();} if(v==='path')renderPath(); if(v==='me')renderMe();
+  liveActive=v==='live'; if(liveActive){liveLoop();renderLibrary();updateBaseWarn();} if(v==='path')renderPath(); if(v==='me')renderMe();
   if(v!=='live'&&!Rec.on&&Mic.on&&!LM.run){ /* keep mic only if user started it */ if(!liveWanted)Mic.stop(); }
   scrollTo(0,0); try{history.replaceState(null,'','#'+v)}catch(e){}
 }
@@ -15,8 +15,9 @@ function boot(){
   $('#lmClose').onclick=closeLesson; $('#wuClose').onclick=()=>{closeWarmup()};
   $('#wuPrev').onclick=()=>{ if(WS.i>0)setStep(WS.i-1) }; $('#wuNext').onclick=()=>{ if(WS.i<WS.w.steps.length-1)setStep(WS.i+1); else finishWu() };
   $('#wuPause').onclick=()=>{ WS.paused=!WS.paused; $('#wuPause').textContent=WS.paused?'Resume':'Pause' };
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('#lm').hidden)closeLesson(); else if(!$('#wu').hidden)closeWarmup(); } });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('#pf').hidden)closeProfiles(); else if(!$('#lm').hidden)closeLesson(); else if(!$('#wu').hidden)closeWarmup(); } });
   refreshTop(); renderPath(); renderWarm(); wireLive();
+  $('#chProfile').onclick=openProfiles; $('#pfClose').innerHTML=icon('x'); $('#pfClose').onclick=closeProfiles;
   const h=location.hash.slice(1); show(['path','live','warm','me'].includes(h)?h:'path');
 }
 Store.init().then(()=>{ boot(); if(!Store.ok)$('#srvWarn').hidden=false; wireLibrary(); renderLibrary(); });

@@ -7,7 +7,7 @@ const dayLabel=ts=>{const d=new Date(ts),k=dayKey(d); if(k===dayKey())return 'To
 const stamp=ts=>new Date(ts).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const mb=n=>(n/1048576).toFixed(1)+' MB';
 const zoneFor=(f,lo,hi)=>f>=lo&&f<=hi?'target':f<lo?(f>=lo*.88?'gray':'low'):'high';
-const recUrl=t=>'/recordings/'+encodeURIComponent(t.file);
+const recUrl=t=>'/recordings/'+t.file.split('/').map(encodeURIComponent).join('/');
 
 /* turn the browser's recording (webm/ogg) into a plain 16-bit WAV so any player or tool (Praat, Audacity) can open it */
 async function toWav(blob){
@@ -25,7 +25,7 @@ async function saveTake(blob,frames,dur,stats){
   const a=(await toWav(blob))||{blob,ext:(blob.type||'').includes('ogg')?'ogg':'webm'}, ts=Date.now();
   const pts=[]; let lastT=-1; for(const f of frames){ if(f.t-lastT>=.25){ pts.push([+f.t.toFixed(2),f.f?Math.round(f.f*10)/10:0,f.res==null?null:Math.round(f.res)]); lastT=f.t } }
   try{
-    const up=await fetch('/api/audio?ext='+a.ext+'&ts='+ts,{method:'POST',headers:{'X-Voicelab':'1','Content-Type':'application/octet-stream'},body:a.blob}); if(!up.ok)throw 0;
+    const up=await fetch('/api/audio?ext='+a.ext+'&ts='+ts,{method:'POST',headers:{'X-Voicelab':'1','X-Profile':String(st.pid||''),'Content-Type':'application/octet-stream'},body:a.blob}); if(!up.ok)throw 0;
     const {file}=await up.json();
     const r=await Store.call('POST','/api/takes',{ts,file,dur,stats,pts,zone:[st.low,st.high],res_target:st.res}); if(!r)throw 0;
     await renderLibrary(); toast('Saved: recordings/'+file); return true;
@@ -61,14 +61,14 @@ async function renderLibrary(){
   const el=$('#lib'); if(!el)return;
   const takes=await Lib.all(); Lib.map=new Map(takes.map(t=>[t.id,t]));
   $('#libCount').textContent=takes.length?takes.length+(takes.length===1?' take':' takes')+' · '+mb(takes.reduce((a,t)=>a+(t.bytes||0),0)):'';
-  $('#libDir').textContent=Store.ok?'Saved on this computer in '+Store.dir+'. Files are named by date and time.':'Not connected to the Voicelab server, so recordings cannot be saved.';
+  $('#libDir').textContent=Store.ok?'Saved on this computer in '+Store.dir+(st.profile&&st.profile.folder?'/'+st.profile.folder:'')+'. Files are named by date and time.':'Not connected to the Voicelab server, so recordings cannot be saved.';
   $('#libTrendWrap').hidden=!takes.length;
   if(!takes.length){ el.innerHTML='<p class="mini">No takes yet. Press Record on the scope above, talk for a bit, then press Stop. Each take is saved here with its date and time.</p>'; return }
   let h='',cur='';
   takes.forEach(t=>{
     const d=dayLabel(t.ts); if(d!==cur){ h+=`<h4 class="day-h">${d}</h4>`; cur=d; }
     const s=t.stats;
-    h+=`<div class="take" data-id="${t.id}"><div class="take-top"><div><b>${stamp(t.ts)}</b><small title="${t.file}">${fmtDur(t.dur)} · zone ${t.zone[0]}–${t.zone[1]} Hz · ${mb(t.bytes||0)}</small></div><div class="take-btns"><button class="btn sm" data-a="play" style="box-shadow:0 4px 0 var(--blue-d)">Play</button><a class="btn ghost sm" data-a="dl" href="${recUrl(t)}" download="${t.file}">Download</a><button class="btn ghost sm" data-a="del">Delete</button></div></div>
+    h+=`<div class="take" data-id="${t.id}"><div class="take-top"><div><b>${stamp(t.ts)}</b><small title="${t.file}">${fmtDur(t.dur)} · zone ${t.zone[0]}–${t.zone[1]} Hz · ${mb(t.bytes||0)}</small></div><div class="take-btns"><button class="btn sm" data-a="play" style="box-shadow:0 4px 0 var(--blue-d)">Play</button><a class="btn ghost sm" data-a="dl" href="${recUrl(t)}" download="${t.file.split('/').pop()}">Download</a><button class="btn ghost sm" data-a="del">Delete</button></div></div>
     <div class="stats">${[['In zone',Math.round(s.pct||0)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',(s.best||0).toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('')}</div>
     <canvas class="mini-g" data-id="${t.id}"></canvas></div>`;
   });

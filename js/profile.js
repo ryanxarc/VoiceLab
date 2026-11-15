@@ -11,8 +11,8 @@ function checkAwards(){
 }
 function renderMe(){
   const lvl=Math.floor(st.xp/100), nm=LEVELS[Math.min(lvl,LEVELS.length-1)], done=ALL.filter(l=>isDone(l.id)).length;
-  const presets=[['Feminine',165,255],['Soft feminine',150,220],['Androgynous',135,185]];
-  $('#v-me').innerHTML=`<header><h1>Profile</h1><p class="sub">Level ${lvl+1} · ${nm}</p></header>
+  const presets=[['Feminine',165,255],['Soft feminine',150,220],['Androgynous',135,185],['Masculine',85,145]];
+  $('#v-me').innerHTML=`<header><h1>${esc(st.profile?st.profile.name:'Profile')}</h1><p class="sub">Level ${lvl+1} · ${nm}</p></header>${aboutHTML()}
   <div class="me-grid">${[['Total XP',st.xp],['Streak',streakNow()+(streakNow()===1?' day':' days')],['Best streak',st.best+(st.best===1?' day':' days')],['Lessons',done+'/'+ALL.length],['Voice time',Math.round(st.secs/60)+' min']].map(([k,v])=>`<div class="read"><small>${k}</small><div class="big" style="font-size:1.8rem">${v}</div></div>`).join('')}</div>
   <h2 style="margin-bottom:12px">Badges</h2><div class="badges">${badges().map(([id,n,d,ok])=>{const got=st.awards[id];return `<div class="badge ${ok||got?'':'off'}">${icon(ok||got?'trophy':'lock')}<b>${n}</b><small>${got?'Earned '+new Date(got).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):d}</small></div>`}).join('')}</div>
   <h2 style="margin-bottom:12px">Theme</h2><div class="seg" id="themes" style="margin-bottom:26px">${st.themes.map(t=>`<button class="pill ${t.id===st.theme?'on':''}" data-t="${t.id}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${t.vars.blue};margin-right:6px;vertical-align:-1px"></span>${t.name}</button>`).join('')}</div>
@@ -21,6 +21,7 @@ function renderMe(){
    <div class="row"><label for="inLow">Zone low (Hz)</label><input type="number" id="inLow" min="80" max="400" value="${st.low}"><label for="inHigh" style="min-width:auto">to</label><input type="number" id="inHigh" min="100" max="500" value="${st.high}"></div>
    <p class="mini" style="margin:-6px 0 0">These are starting points. Pick the range that fits your goals and your voice. Many people aim somewhere around 165 to 255 Hz for a feminine sound, but pitch is only part of the picture. Resonance, intonation and ease matter too.</p>
    <div class="row"><label for="inRes">Resonance goal</label><input type="range" id="inRes" min="20" max="90" value="${st.res}"><b id="inResV">${st.res}</b></div>
+   <p class="mini" style="margin:-6px 0 0">${st.baseline?'0 is your everyday voice and 100 is your goal voice (from your baseline).':'Set your baseline above so this scale is based on your own voice.'}</p>
    <div class="row"><label for="inGate">Mic sensitivity</label><input type="range" id="inGate" min="1" max="60" value="${Math.round(st.gate*1000)}"><span class="mini" style="margin:0">Lower picks up quieter sounds.</span></div>
    <div class="row"><label for="inGoal">Daily XP goal</label><input type="number" id="inGoal" min="10" max="500" step="10" value="${st.goal}"></div>
    <div class="row"><label>Unlock all lessons</label><button class="switch ${st.unlockAll?'on':''}" id="swUnlock" role="switch" aria-checked="${st.unlockAll}" aria-label="Unlock all lessons"></button></div>
@@ -34,7 +35,8 @@ function renderMe(){
   $('#inGate').oninput=e=>{st.gate=+e.target.value/1000;save()};
   $('#inGoal').onchange=e=>{st.goal=clamp(+e.target.value||50,10,500);save();refreshTop()};
   $('#swUnlock').onclick=()=>{st.unlockAll=!st.unlockAll;save();renderMe()};
-    $('#btnReset').onclick=async()=>{ if(confirm('Reset all XP, streaks, awards and lesson progress? Your recordings are kept.')){ await Store.call('POST','/api/reset',{what:'progress'}); st.xp=0; st.xpDay={}; st.prog={}; st.awards={}; computeStreaks(); refreshTop(); renderPath(); renderMe(); } };
+    wireAbout();
+  $('#btnReset').onclick=async()=>{ if(confirm('Reset all XP, streaks, awards and lesson progress? Your recordings are kept.')){ await Store.call('POST','/api/reset',{what:'progress'}); st.xp=0; st.xpDay={}; st.prog={}; st.awards={}; computeStreaks(); refreshTop(); renderPath(); renderMe(); } };
   $$('#themes .pill').forEach(b=>b.onclick=()=>{ st.theme=b.dataset.t; applyTheme(); save(); renderMe(); });
 }
 

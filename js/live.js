@@ -27,6 +27,7 @@ function liveLoop(){
   drawSession($('#sessGraph'),Rec,Rec.audio&&!Rec.audio.paused?Rec.audio.currentTime:(Rec.seek??null));
 }
 function wireLive(){
+  $('#btnBase').onclick=openBaseline; updateBaseWarn();
   $('#gResT').style.left=st.res+'%';
   $('#inBoost').value=st.boost; $('#boostV').textContent=st.boost+'x'; $('#inBoost').oninput=e=>{st.boost=+e.target.value; $('#boostV').textContent=st.boost+'x'; if(Mic.gain)Mic.gain.gain.value=st.boost; save()};
   $('#btnMic').onclick=async()=>{ if(Mic.on){ if(Rec.on)await stopRec(); Mic.stop(); liveWanted=false; } else { liveWanted=true; await Mic.start(); } };
