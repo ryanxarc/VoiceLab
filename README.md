@@ -1,14 +1,49 @@
 # Voicelab
 
-Open `index.html` in Chrome, Edge or Firefox. Allow the microphone when asked.
-Everything runs locally. Progress is saved in the browser (localStorage).
+A voice-training app for trans people: live pitch scope, resonance map, guided animated warm-ups,
+a Duolingo-style lesson path, and a saved library of your own recordings to track progress.
 
-- css/style.css   all styling
-- js/core.js      helpers, saved state, sounds
-- js/audio.js     pitch + resonance detection, microphone engine, zones
-- js/draw.js      scope, resonance map, session graph
-- js/live.js      Live tab + recording
-- js/lessons.js   lesson list, lesson runner and exercise types
-- js/warmups.js   warm-up data, animated throat, player
-- js/profile.js   profile, settings, confetti
-- js/main.js      navigation + startup (loaded last)
+Everything runs on your own computer. Nothing is uploaded anywhere.
+
+## Run it
+
+    ./start.sh      # starts the local server and opens the app in a new browser window
+    ./stop.sh       # stops the server
+
+Needs only `python3` (standard library, no installs). Open http://localhost:8765 if the window does not appear.
+Use another browser with `VOICELAB_BROWSER="google-chrome --new-window" ./start.sh`.
+Use another port with `VOICELAB_PORT=9000 ./start.sh`.
+
+## Where your data lives (both are git-ignored)
+
+- `recordings/`  one WAV file per take, named by date and time, e.g. `2026-11-15_17-41-03.wav`
+- `data/voicelab.db`  SQLite database
+
+| table      | holds                                             |
+|------------|---------------------------------------------------|
+| settings   | zone, resonance goal, mic boost, theme, daily goal |
+| progress   | best stars per lesson                              |
+| xp_log     | every XP gain with its date (streaks come from this) |
+| awards     | badges and the date each was earned                |
+| themes     | colour themes (seeded on first run)                |
+| takes      | one row per recording: file, stats, pitch trace    |
+
+## Layout
+
+    server.py        local server + SQLite + REST API (127.0.0.1 only)
+    index.html       the page
+    css/style.css    styling
+    js/core.js       helpers, state, server client, sounds
+    js/audio.js      pitch and resonance detection, microphone
+    js/draw.js       scope, resonance map, session graph
+    js/live.js       Live tab and recording
+    js/library.js    My recordings
+    js/lessons.js    lesson path and exercises
+    js/warmups.js    animated warm-ups
+    js/profile.js    profile, awards, themes, settings
+    js/main.js       navigation and startup
+
+## Notes
+
+- The server only listens on 127.0.0.1, checks the Host header, and requires a custom header on every write.
+- Pitch uses the YIN algorithm. Resonance is a rough estimate from LPC formants; use it to compare yourself, not as an exact number.

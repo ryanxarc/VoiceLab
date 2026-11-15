@@ -4,14 +4,18 @@ const LEVELS=['Warm-up Rookie','Pitch Explorer','Zone Finder','Steady Voice','Re
 function badges(){
   const done=ALL.filter(l=>isDone(l.id)).length, three=ALL.some(l=>st.prog[l.id]?.stars===3);
   const unit=n=>UNITS[n].lessons.every(l=>isDone(l.id));
-  return [['First note','Finish any lesson',done>0],['Triple star','Get 3 stars on a lesson',three],['Three-day streak','Practice 3 days in a row',st.best>=3],['One week','7-day streak',st.best>=7],['Zone finder','Finish Unit 2',unit(1)],['Steady voice','Finish Unit 3',unit(2)],['Bright side','Finish Unit 4',unit(3)],['Real talk','Finish Unit 5',unit(4)],['500 XP','Earn 500 XP',st.xp>=500]];
+  return [['first-note','First note','Finish any lesson',done>0],['triple-star','Triple star','Get 3 stars on a lesson',three],['streak-3','Three-day streak','Practice 3 days in a row',st.best>=3],['streak-7','One week','7-day streak',st.best>=7],['unit-2','Zone finder','Finish Unit 2',unit(1)],['unit-3','Steady voice','Finish Unit 3',unit(2)],['unit-4','Bright side','Finish Unit 4',unit(3)],['unit-5','Real talk','Finish Unit 5',unit(4)],['xp-500','500 XP','Earn 500 XP',st.xp>=500]];
+}
+function checkAwards(){
+  for(const [id,name,desc,ok] of badges()){ if(ok&&!st.awards[id]){ st.awards[id]=new Date().toISOString(); Store.call('POST','/api/awards',{id,name,description:desc,earned_at:st.awards[id]}); toast('Award unlocked: '+name); sfx.win(); } }
 }
 function renderMe(){
   const lvl=Math.floor(st.xp/100), nm=LEVELS[Math.min(lvl,LEVELS.length-1)], done=ALL.filter(l=>isDone(l.id)).length;
   const presets=[['Feminine',165,255],['Soft feminine',150,220],['Androgynous',135,185]];
   $('#v-me').innerHTML=`<header><h1>Profile</h1><p class="sub">Level ${lvl+1} · ${nm}</p></header>
-  <div class="me-grid">${[['Total XP',st.xp],['Streak',streakNow()+' days'],['Best streak',st.best+' days'],['Lessons',done+'/'+ALL.length],['Voice time',Math.round(st.secs/60)+' min']].map(([k,v])=>`<div class="read"><small>${k}</small><div class="big" style="font-size:1.8rem">${v}</div></div>`).join('')}</div>
-  <h2 style="margin-bottom:12px">Badges</h2><div class="badges">${badges().map(([n,d,ok])=>`<div class="badge ${ok?'':'off'}">${icon(ok?'trophy':'lock')}<b>${n}</b><small>${d}</small></div>`).join('')}</div>
+  <div class="me-grid">${[['Total XP',st.xp],['Streak',streakNow()+(streakNow()===1?' day':' days')],['Best streak',st.best+(st.best===1?' day':' days')],['Lessons',done+'/'+ALL.length],['Voice time',Math.round(st.secs/60)+' min']].map(([k,v])=>`<div class="read"><small>${k}</small><div class="big" style="font-size:1.8rem">${v}</div></div>`).join('')}</div>
+  <h2 style="margin-bottom:12px">Badges</h2><div class="badges">${badges().map(([id,n,d,ok])=>{const got=st.awards[id];return `<div class="badge ${ok||got?'':'off'}">${icon(ok||got?'trophy':'lock')}<b>${n}</b><small>${got?'Earned '+new Date(got).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):d}</small></div>`}).join('')}</div>
+  <h2 style="margin-bottom:12px">Theme</h2><div class="seg" id="themes" style="margin-bottom:26px">${st.themes.map(t=>`<button class="pill ${t.id===st.theme?'on':''}" data-t="${t.id}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${t.vars.blue};margin-right:6px;vertical-align:-1px"></span>${t.name}</button>`).join('')}</div>
   <h2 style="margin-bottom:12px">Settings</h2><div class="panel form">
    <div class="row"><label>Target zone</label><div class="seg" id="presets">${presets.map(([n,a,b])=>`<button class="pill ${st.low===a&&st.high===b?'on':''}" data-a="${a}" data-b="${b}">${n}</button>`).join('')}</div></div>
    <div class="row"><label for="inLow">Zone low (Hz)</label><input type="number" id="inLow" min="80" max="400" value="${st.low}"><label for="inHigh" style="min-width:auto">to</label><input type="number" id="inHigh" min="100" max="500" value="${st.high}"></div>
@@ -22,7 +26,7 @@ function renderMe(){
    <div class="row"><label>Unlock all lessons</label><button class="switch ${st.unlockAll?'on':''}" id="swUnlock" role="switch" aria-checked="${st.unlockAll}" aria-label="Unlock all lessons"></button></div>
    <div class="row"><button class="btn ghost sm" id="btnReset">Reset all progress</button></div>
   </div>
-  <p class="mini" style="margin-top:14px">Everything stays on this device. No audio is uploaded or stored anywhere.</p>`;
+  <p class="mini" style="margin-top:14px">${Store.ok?'Everything is saved on this computer in <b>'+Store.dir+'</b> (recordings) and data/voicelab.db (progress, awards, settings). Nothing is uploaded anywhere.':'Not connected to the Voicelab server, so nothing is being saved.'}</p>`;
   $$('#presets .pill').forEach(b=>b.onclick=()=>{st.low=+b.dataset.a;st.high=+b.dataset.b;save();renderMe();toast('Zone set to '+st.low+'–'+st.high+' Hz')});
   const zone=()=>{const a=+$('#inLow').value,b=+$('#inHigh').value; if(a>=80&&b>a+15&&b<=520){st.low=a;st.high=b;save();$$('#presets .pill').forEach(p=>p.classList.toggle('on',+p.dataset.a===a&&+p.dataset.b===b))}};
   $('#inLow').onchange=zone; $('#inHigh').onchange=zone;
@@ -30,7 +34,8 @@ function renderMe(){
   $('#inGate').oninput=e=>{st.gate=+e.target.value/1000;save()};
   $('#inGoal').onchange=e=>{st.goal=clamp(+e.target.value||50,10,500);save();refreshTop()};
   $('#swUnlock').onclick=()=>{st.unlockAll=!st.unlockAll;save();renderMe()};
-  $('#btnReset').onclick=()=>{ if(confirm('Reset all XP, streaks and lesson progress?')){ st={...DEF,low:st.low,high:st.high,res:st.res,gate:st.gate}; save(); refreshTop(); renderPath(); renderMe(); } };
+    $('#btnReset').onclick=async()=>{ if(confirm('Reset all XP, streaks, awards and lesson progress? Your recordings are kept.')){ await Store.call('POST','/api/reset',{what:'progress'}); st.xp=0; st.xpDay={}; st.prog={}; st.awards={}; computeStreaks(); refreshTop(); renderPath(); renderMe(); } };
+  $$('#themes .pill').forEach(b=>b.onclick=()=>{ st.theme=b.dataset.t; applyTheme(); save(); renderMe(); });
 }
 
 /* ---------- confetti ---------- */

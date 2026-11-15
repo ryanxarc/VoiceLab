@@ -21,6 +21,7 @@
     <button class="iconbtn" id="btnSound" aria-label="Toggle sound"></button>
   </header>
   <main>
+    <div id="srvWarn" class="warn" hidden>Voicelab can't reach its local server, so progress, awards and recordings will not be saved. Start it with <b>/home/zazor/voicelab/start.sh</b> and use the window that opens (http://localhost:8765).</div>
     <section class="view" id="v-path"></section>
 
     <section class="view" id="v-live" hidden>
@@ -46,10 +47,11 @@
           <div class="sess-ctl"><button class="btn ghost sm" id="btnPlay" disabled>Play back</button><span class="mini" id="sessTime" style="margin:0">Press Record to capture a take.</span></div>
         </div>
       </div>
-      <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">My recordings</h3><span class="mini" id="libCount" style="margin:0"></span></div>
+      <div class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">My recordings</h3><div class="row" style="gap:10px"><span class="mini" id="libCount" style="margin:0"></span><button class="btn ghost sm" id="libClean">Clean up</button></div></div>
+        <div class="seg" id="libCleanRow" hidden style="margin-bottom:10px"><button class="pill" data-c="old">Delete older than 30 days</button><button class="pill" data-c="all">Delete all recordings</button></div>
         <div id="libTrendWrap" hidden><p class="mini" style="margin:0 0 6px">Time in your zone, take by take</p><canvas id="libTrend" style="height:150px"></canvas></div>
         <div id="lib"></div>
-        <p class="mini">Takes are saved in this browser on this computer. Clearing your browser data deletes them, so use Download to keep one.</p></div>
+        <p class="mini" id="libDir"></p></div>
       <div class="legend"><span style="--c:#f5a9b8">In your zone</span><span style="--c:#ffffff">Gray area</span><span style="--c:#5bcefa">Below zone</span><span style="--c:#ff7a90">Above zone</span></div>
     </section>
 

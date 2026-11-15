@@ -34,17 +34,34 @@ const ICON={
 const icon=(n,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="font-size:${s}px"`:''} aria-hidden="true">${ICON[n]||''}</svg>`;
 
 /* ---------- state ---------- */
-const KEY='voicelab.v1';
-const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,xp:0,streak:0,best:0,lastDay:'',xpDay:{},prog:{},secs:0};
-let st; try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st={...DEF}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const SETTING_KEYS=['low','high','res','gate','boost','goal','sound','unlockAll','theme','secs'];
+const DEF={low:165,high:255,res:55,gate:0.012,boost:6,goal:50,sound:true,unlockAll:false,theme:'plum',secs:0};
+let st={...DEF,xp:0,streak:0,best:0,xpDay:{},prog:{},awards:{},themes:[]};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)};
-const streakNow=()=>(st.lastDay===dayKey()||st.lastDay===yest())?st.streak:0;
-function addXP(n){
-  st.xp+=n; const k=dayKey(); st.xpDay[k]=(st.xpDay[k]||0)+n;
-  if(st.lastDay!==k){ st.streak=(st.lastDay===yest())?st.streak+1:1; st.lastDay=k; st.best=Math.max(st.best,st.streak); }
-  save(); refreshTop();
+const shiftDay=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d+n))};
+const yest=()=>shiftDay(dayKey(),-1);
+function computeStreaks(){
+  const days=Object.keys(st.xpDay).filter(d=>st.xpDay[d]>0).sort(); let best=0,run=0,prev=null;
+  for(const d of days){ run=(prev&&shiftDay(prev,1)===d)?run+1:1; best=Math.max(best,run); prev=d }
+  st.best=best; let k=st.xpDay[dayKey()]>0?dayKey():yest(),cur=0; while(st.xpDay[k]>0){cur++;k=shiftDay(k,-1)} st.streak=cur;
+}
+const streakNow=()=>{computeStreaks();return st.streak};
+
+/* talks to server.py (settings, progress, XP, awards, themes, recordings all live in its SQLite db) */
+const Store={ok:false,dir:'',
+  async init(){ try{ const r=await fetch('/api/state',{cache:'no-store'}); if(!r.ok)throw 0; this.apply(await r.json()); this.ok=true }catch(e){ this.ok=false } },
+  apply(d){
+    for(const k of SETTING_KEYS) if(k in d.settings) st[k]=d.settings[k];
+    st.xp=d.xp_total; st.xpDay=d.xp_days; st.prog={}; for(const [k,v] of Object.entries(d.progress)) st.prog[k]={stars:v};
+    st.awards=d.awards; st.themes=d.themes; this.dir=d.recordings_dir; computeStreaks(); applyTheme();
+  },
+  async call(method,url,body){ if(!this.ok)return null; try{ const r=await fetch(url,{method,headers:{'X-Voicelab':'1','Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}); return r.ok?await r.json():null }catch(e){return null} }
+};
+let saveT; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ const o={}; SETTING_KEYS.forEach(k=>o[k]=st[k]); Store.call('PUT','/api/settings',o) },400); }
+function applyTheme(){ const t=st.themes.find(x=>x.id===st.theme)||st.themes[0]; if(!t)return; for(const [k,v] of Object.entries(t.vars)) document.documentElement.style.setProperty('--'+k,v); }
+function addXP(n,source){
+  st.xp+=n; const k=dayKey(); st.xpDay[k]=(st.xpDay[k]||0)+n; computeStreaks();
+  Store.call('POST','/api/xp',{amount:n,day:k,source:source||''}); refreshTop(); checkAwards();
 }
 function refreshTop(){
   $('#chStreak').innerHTML=icon('flame')+' '+streakNow();

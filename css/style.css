@@ -2,7 +2,7 @@
    Layout: sidebar + top stats bar on desktop, bottom tabs on phone. */
 :root{
   --bg:#120f26; --bg2:#1a1636; --card:#221d46; --card2:#2b2557; --line:#3b3473; --line2:#4a4290;
-  --ink:#f4f1ff; --mute:#a9a3d4;
+  --ink:#f4f1ff; --mute:#a9a3d4; --glow:#2a2263;
   --blue:#5bcefa; --blue-d:#2f9fcc; --pink:#f5a9b8; --pink-d:#d4788c;
   --good:#7be0a6; --warn:#ffd166; --bad:#ff7a90;
   --disp:'Baloo 2',ui-rounded,'SF Pro Rounded','Nunito',system-ui,sans-serif;
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:radial-gradient(1200px 700px at 80% -10%,#2a2263 0%,transparent 60%),var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 700px at 80% -10%,var(--glow,#2a2263) 0%,transparent 60%),var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
 body.noscroll{overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
@@ -227,3 +227,4 @@ input[type=range]{accent-color:var(--pink);width:220px}
 .take-btns{display:flex;gap:8px;flex-wrap:wrap}
 .take .stat{background:var(--card)}
 .mini-g{height:64px;border-radius:12px;margin-top:10px;cursor:pointer}
+a.btn{text-decoration:none}

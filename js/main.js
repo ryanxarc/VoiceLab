@@ -19,5 +19,4 @@ function boot(){
   refreshTop(); renderPath(); renderWarm(); wireLive();
   const h=location.hash.slice(1); show(['path','live','warm','me'].includes(h)?h:'path');
 }
-boot();
-Lib.open().then(()=>renderLibrary());
+Store.init().then(()=>{ boot(); if(!Store.ok)$('#srvWarn').hidden=false; wireLibrary(); renderLibrary(); });

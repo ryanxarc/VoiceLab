@@ -94,7 +94,7 @@ function finishRun(R,stars,extra){
 function completeLesson(l,stars,extraHTML,fromWarmup){
   const prev=st.prog[l.id]; const first=!prev; const base=l.xp||15;
   const gain=first?base+stars*5:Math.max(3,Math.round(base/2));
-  st.prog[l.id]={stars:Math.max(stars,prev?.stars||0)}; save(); addXP(gain); sfx.win(); confetti();
+  const bestStars=Math.max(stars,prev?.stars||0); st.prog[l.id]={stars:bestStars}; Store.call('POST','/api/progress',{lesson_id:l.id,stars:bestStars}); addXP(gain,l.id); sfx.win(); confetti();
   if(fromWarmup){ renderPath(); return }
   const msg=['','Done! Try again for more stars.','Nice work!','Perfect. Absolutely perfect.'][stars];
   $('#lmBody').className='m-body center';

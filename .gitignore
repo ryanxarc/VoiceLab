@@ -1,2 +1,8 @@
+# your private data: never commit these
+recordings/*
+!recordings/.gitkeep
+data/*
+!data/.gitkeep
 .backups/
 *.tar.gz
+__pycache__/

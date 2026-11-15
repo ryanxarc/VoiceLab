@@ -1,24 +1,35 @@
-'use strict';
-/* ---------- recordings library (saved in this browser with IndexedDB) ---------- */
-const Lib={db:null,mem:[],map:new Map(),audio:null,curId:null,
-  open(){ return new Promise(res=>{ try{ const r=indexedDB.open('voicelab',1); r.onupgradeneeded=()=>r.result.createObjectStore('takes',{keyPath:'id'}); r.onsuccess=()=>{this.db=r.result;res(true)}; r.onerror=()=>res(false); r.onblocked=()=>res(false); }catch(e){res(false)} }) },
-  all(){ return new Promise(res=>{ if(!this.db)return res(this.mem.slice()); try{ const q=this.db.transaction('takes').objectStore('takes').getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res(this.mem.slice()); }catch(e){res(this.mem.slice())} }) },
-  add(t){ return new Promise(res=>{ if(!this.db){this.mem.push(t);return res(false)} try{ const tx=this.db.transaction('takes','readwrite'); tx.objectStore('takes').put(t); tx.oncomplete=()=>res(true); tx.onerror=()=>{this.mem.push(t);res(false)}; }catch(e){this.mem.push(t);res(false)} }) },
-  del(id){ return new Promise(res=>{ this.mem=this.mem.filter(t=>t.id!==id); if(!this.db)return res(); try{ const tx=this.db.transaction('takes','readwrite'); tx.objectStore('takes').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>res(); }catch(e){res()} }) }
+/* ---------- recordings library (files in ./recordings, rows in the SQLite db) ---------- */
+const Lib={map:new Map(),audio:null,curId:null,
+  async all(){ const r=await Store.call('GET','/api/takes'); return Array.isArray(r)?r:[]; }
 };
 const fmtDur=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const dayLabel=ts=>{const d=new Date(ts),k=dayKey(d); if(k===dayKey())return 'Today'; if(k===yest())return 'Yesterday'; return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
 const stamp=ts=>new Date(ts).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-const fileStamp=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'-'+p(d.getSeconds())};
+const mb=n=>(n/1048576).toFixed(1)+' MB';
 const zoneFor=(f,lo,hi)=>f>=lo&&f<=hi?'target':f<lo?(f>=lo*.88?'gray':'low'):'high';
+const recUrl=t=>'/recordings/'+encodeURIComponent(t.file);
 
+/* turn the browser's recording (webm/ogg) into a plain 16-bit WAV so any player or tool (Praat, Audacity) can open it */
+async function toWav(blob){
+  try{
+    const ac=new (window.AudioContext||window.webkitAudioContext)(); const buf=await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
+    const n=buf.length, sr=buf.sampleRate, ch=buf.getChannelData(0), v=new DataView(new ArrayBuffer(44+n*2)), w=(o,s)=>[...s].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0)));
+    w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){ const s=Math.max(-1,Math.min(1,ch[i])); v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true); }
+    return {blob:new Blob([v],{type:'audio/wav'}),ext:'wav'};
+  }catch(e){ return null }
+}
 async function saveTake(blob,frames,dur,stats){
   if(!frames.length||dur<1) return false;
-  const pts=[]; let lastT=-1; for(const f of frames){ if(f.t-lastT>=.1){ pts.push([+f.t.toFixed(2),f.f?Math.round(f.f*10)/10:0,f.res==null?null:Math.round(f.res)]); lastT=f.t } }
-  const t={id:Date.now(),ts:Date.now(),dur,blob,stats:stats,pts,zone:[st.low,st.high],resT:st.res};
-  const persisted=await Lib.add(t); await renderLibrary();
-  toast(persisted?'Saved to My recordings':'Saved for this session only (browser storage is blocked)');
-  return true;
+  if(!Store.ok){ toast('Not saved: the Voicelab server is not running.'); return false }
+  const a=(await toWav(blob))||{blob,ext:(blob.type||'').includes('ogg')?'ogg':'webm'}, ts=Date.now();
+  const pts=[]; let lastT=-1; for(const f of frames){ if(f.t-lastT>=.25){ pts.push([+f.t.toFixed(2),f.f?Math.round(f.f*10)/10:0,f.res==null?null:Math.round(f.res)]); lastT=f.t } }
+  try{
+    const up=await fetch('/api/audio?ext='+a.ext+'&ts='+ts,{method:'POST',headers:{'X-Voicelab':'1','Content-Type':'application/octet-stream'},body:a.blob}); if(!up.ok)throw 0;
+    const {file}=await up.json();
+    const r=await Store.call('POST','/api/takes',{ts,file,dur,stats,pts,zone:[st.low,st.high],res_target:st.res}); if(!r)throw 0;
+    await renderLibrary(); toast('Saved: recordings/'+file); return true;
+  }catch(e){ toast('Could not save the recording.'); return false }
 }
 
 function drawTake(c,t,playT){
@@ -48,23 +59,23 @@ function drawTrend(c,takes){
 
 async function renderLibrary(){
   const el=$('#lib'); if(!el)return;
-  const takes=(await Lib.all()).sort((a,b)=>b.ts-a.ts); Lib.map=new Map(takes.map(t=>[t.id,t]));
-  $('#libCount').textContent=takes.length?takes.length+(takes.length===1?' take':' takes'):'';
+  const takes=await Lib.all(); Lib.map=new Map(takes.map(t=>[t.id,t]));
+  $('#libCount').textContent=takes.length?takes.length+(takes.length===1?' take':' takes')+' · '+mb(takes.reduce((a,t)=>a+(t.bytes||0),0)):'';
+  $('#libDir').textContent=Store.ok?'Saved on this computer in '+Store.dir+'. Files are named by date and time.':'Not connected to the Voicelab server, so recordings cannot be saved.';
   $('#libTrendWrap').hidden=!takes.length;
   if(!takes.length){ el.innerHTML='<p class="mini">No takes yet. Press Record on the scope above, talk for a bit, then press Stop. Each take is saved here with its date and time.</p>'; return }
   let h='',cur='';
   takes.forEach(t=>{
     const d=dayLabel(t.ts); if(d!==cur){ h+=`<h4 class="day-h">${d}</h4>`; cur=d; }
     const s=t.stats;
-    h+=`<div class="take" data-id="${t.id}"><div class="take-top"><div><b>${stamp(t.ts)}</b><small>${fmtDur(t.dur)} · zone ${t.zone[0]}–${t.zone[1]} Hz</small></div><div class="take-btns"><button class="btn sm" data-a="play" style="box-shadow:0 4px 0 var(--blue-d)">Play</button><button class="btn ghost sm" data-a="dl">Download</button><button class="btn ghost sm" data-a="del">Delete</button></div></div>
-    <div class="stats">${[['In zone',Math.round(s.pct)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',s.best.toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('')}</div>
+    h+=`<div class="take" data-id="${t.id}"><div class="take-top"><div><b>${stamp(t.ts)}</b><small title="${t.file}">${fmtDur(t.dur)} · zone ${t.zone[0]}–${t.zone[1]} Hz · ${mb(t.bytes||0)}</small></div><div class="take-btns"><button class="btn sm" data-a="play" style="box-shadow:0 4px 0 var(--blue-d)">Play</button><a class="btn ghost sm" data-a="dl" href="${recUrl(t)}" download="${t.file}">Download</a><button class="btn ghost sm" data-a="del">Delete</button></div></div>
+    <div class="stats">${[['In zone',Math.round(s.pct||0)+'%'],['Avg pitch',s.avg?Math.round(s.avg)+' Hz':'–'],['Longest hold',(s.best||0).toFixed(1)+'s'],['Avg resonance',s.res==null?'–':Math.round(s.res)]].map(([k,v])=>`<div class="stat"><b>${v}</b><small>${k}</small></div>`).join('')}</div>
     <canvas class="mini-g" data-id="${t.id}"></canvas></div>`;
   });
   el.innerHTML=h;
   $$('#lib .take').forEach(row=>{ const id=+row.dataset.id;
     row.querySelector('[data-a=play]').onclick=()=>playTake(id);
-    row.querySelector('[data-a=dl]').onclick=()=>downloadTake(id);
-    row.querySelector('[data-a=del]').onclick=async()=>{ if(!confirm('Delete this recording?'))return; if(Lib.curId===id&&Lib.audio){Lib.audio.pause();Lib.audio=null;Lib.curId=null} await Lib.del(id); renderLibrary(); };
+    row.querySelector('[data-a=del]').onclick=async()=>{ if(!confirm('Delete this recording? The audio file is removed too.'))return; if(Lib.curId===id&&Lib.audio){Lib.audio.pause();Lib.audio=null;Lib.curId=null} await Store.call('DELETE','/api/takes/'+id); renderLibrary(); };
     const cv=row.querySelector('canvas'); cv.onclick=e=>{ const t=Lib.map.get(id),r=cv.getBoundingClientRect(); playTake(id,clamp((e.clientX-r.left)/r.width*t.dur,0,t.dur)); };
   });
   $$('#lib canvas.mini-g').forEach(c=>drawTake(c,Lib.map.get(+c.dataset.id),null));
@@ -73,9 +84,9 @@ async function renderLibrary(){
 }
 function playTake(id,at){
   const t=Lib.map.get(id); if(!t)return;
-  if(Lib.curId!==id){ if(Lib.audio){Lib.audio.pause()} Lib.curId=id; Lib.audio=new Audio(URL.createObjectURL(t.blob)); Lib.audio.onended=()=>{ setPlayBtns(); const c=$(`#lib canvas[data-id="${id}"]`); if(c)drawTake(c,t,null) }; Lib.audio.onpause=setPlayBtns; Lib.audio.onplay=()=>{setPlayBtns();libTick()}; }
+  if(Lib.curId!==id){ if(Lib.audio)Lib.audio.pause(); Lib.curId=id; Lib.audio=new Audio(recUrl(t)); Lib.audio.onended=()=>{ setPlayBtns(); const c=$(`#lib canvas[data-id="${id}"]`); if(c)drawTake(c,t,null) }; Lib.audio.onpause=setPlayBtns; Lib.audio.onplay=()=>{setPlayBtns();libTick()}; }
   const a=Lib.audio;
-  if(at!=null){ a.currentTime=at; a.play().catch(()=>{}); }
+  if(at!=null){ const go=()=>{a.currentTime=at;a.play().catch(()=>{})}; a.readyState>0?go():a.addEventListener('loadedmetadata',go,{once:true}); }
   else if(a.paused){ if(a.ended)a.currentTime=0; a.play().catch(()=>{}); } else a.pause();
 }
 function setPlayBtns(){ $$('#lib .take').forEach(row=>{ const on=Lib.audio&&!Lib.audio.paused&&+row.dataset.id===Lib.curId; row.querySelector('[data-a=play]').textContent=on?'Pause':'Play'; }); }
@@ -83,7 +94,12 @@ function libTick(){
   if(!Lib.audio||Lib.audio.paused)return; const t=Lib.map.get(Lib.curId), c=$(`#lib canvas[data-id="${Lib.curId}"]`);
   if(t&&c)drawTake(c,t,Lib.audio.currentTime); requestAnimationFrame(libTick);
 }
-function downloadTake(id){
-  const t=Lib.map.get(id); if(!t)return; const ty=t.blob.type||'', ext=ty.includes('ogg')?'ogg':ty.includes('mp4')?'m4a':'webm';
-  const a=document.createElement('a'); a.href=URL.createObjectURL(t.blob); a.download='voicelab-'+fileStamp(t.ts)+'.'+ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+function wireLibrary(){
+  $('#libClean').onclick=()=>{ const r=$('#libCleanRow'); r.hidden=!r.hidden; };
+  $$('#libCleanRow .pill').forEach(b=>b.onclick=async()=>{
+    const all=b.dataset.c==='all'; if(!confirm(all?'Delete ALL recordings and their audio files? This cannot be undone.':'Delete every recording older than 30 days?'))return;
+    if(Lib.audio){Lib.audio.pause();Lib.audio=null;Lib.curId=null}
+    const r=await Store.call('POST','/api/takes/cleanup',all?{all:true}:{older_than_days:30});
+    toast(r?`Deleted ${r.deleted} recording${r.deleted===1?'':'s'}, freed ${mb(r.freed)}`:'Clean up failed'); $('#libCleanRow').hidden=true; renderLibrary();
+  });
 }
