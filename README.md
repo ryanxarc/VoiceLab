@@ -6,7 +6,33 @@ a Duolingo-style lesson path, a saved library of your own recordings, and an opt
 
 Everything runs on your own computer. Nothing is uploaded anywhere.
 
-## Run it
+## Download and install
+
+Get the latest version from the **[Releases page](../../releases/latest)**.
+
+**Windows:** download `Voicelab-Setup-<version>.exe` and run it. Windows may show "Windows protected your PC" because the installer isn't signed. Click **More info**, then **Run anyway**. Start Voicelab from the Start menu. A black window opens (leave it open while you use the app) and your browser opens Voicelab.
+
+**Linux:** download `voicelab-<version>-linux-x64.tar.gz`, then in a terminal:
+
+    tar xzf voicelab-*-linux-x64.tar.gz
+    cd voicelab-*-linux-x64
+    ./install.sh
+
+Then start it from your app menu, or run `voicelab`. To remove it, run `./uninstall.sh`.
+
+**First time:** your browser will ask to use the microphone. Say yes. Voicelab only listens while you are on a practice screen, and nothing leaves your computer.
+
+**Updating:** install the newer version over the old one. Your recordings, profiles and settings are kept.
+
+**Where your data lives:** Windows `%APPDATA%\Voicelab`, Linux `~/.local/share/Voicelab`. Back that folder up if you want to keep your recordings. Uninstalling never deletes it.
+
+**If something is off**
+
+- The page doesn't open: go to http://localhost:8742 in your browser.
+- "Port in use": another program is using 8742. Start Voicelab with `VOICELAB_PORT=9000` set.
+- No microphone: check the browser's address-bar permission icon, and that the right mic is selected in your system sound settings.
+
+## Run from source (for tinkering)
 
     ./start.sh      # starts the local server and opens the app in a new browser window
     ./stop.sh       # stops the server
