@@ -32,6 +32,17 @@ Then start it from your app menu, or run `voicelab`. To remove it, run `./uninst
 - "Port in use": another program is using 8742. Start Voicelab with `VOICELAB_PORT=9000` set.
 - No microphone: check the browser's address-bar permission icon, and that the right mic is selected in your system sound settings.
 
+## User guide
+
+The full guide, with screenshots of every screen, is in **[docs/GUIDE.md](docs/GUIDE.md)**. It is also built into the app (click **User guide** at the bottom of the sidebar) and installed with it, so you always have a copy offline.
+
+| | |
+|---|---|
+| ![Practice](docs/img/02-practice.png) | ![Body: movement cues](docs/img/13-body-cue.png) |
+| **Practice:** live pitch, resonance, recordings and friendly coaching | **Body:** animated movement cues, tracking, timeline and makeup |
+| ![Sing: singers](docs/img/06-sing-singers.png) | ![Path](docs/img/01-path.png) |
+| **Sing:** range finder, note trainer, songs and singers | **Path:** guided lessons with stars and streaks |
+
 ## Run from source (for tinkering)
 
     ./start.sh      # starts the local server and opens the app in a new browser window
@@ -98,6 +109,7 @@ Body settings (units, HRT start date, reminders, skin notes, product shelf, skil
 
 ## Notes on recent changes
 
+- **User guide**: `docs/GUIDE.md` (source), `docs/guide.html` (built by `python3 tools/build_guide.py`) and `docs/img/` (screenshots). The app serves it at `/docs/guide.html`, and both installers include it. After editing `GUIDE.md`, rebuild `guide.html`.
 - **Body > Move** now has 13 animated cues, including walking (hips, one foot in front of the other from above, shorter stride with soft knees), sitting down and standing up, turning around, and phone at chest height. *Animate* loops between the common habit and the try-this version; *Habit* and *Try this* pause on each one.
 - **Sing > Singers > Look up**: when a Wikipedia article names a voice type but no note range, the Low/High boxes start at the typical range for that voice type (soprano C4-C6, mezzo-soprano A3-A5, contralto F3-F5, countertenor E3-E5, tenor C3-C5, baritone A2-A4, bass E2-E4, from Wikipedia's "Vocal range" and "Voice type" articles). It is labelled as a guideline, not the singer's own range, and is saved that way.
 

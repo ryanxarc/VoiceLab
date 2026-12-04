@@ -284,15 +284,17 @@ class H(BaseHTTPRequestHandler):
     def serve_static(self, p):
         if p in ('/', '/index.html'):
             rel = 'index.html'
-        elif p.startswith('/css/') or p.startswith('/js/'):
+        elif p.startswith('/css/') or p.startswith('/js/') or p.startswith('/docs/'):
             rel = p.lstrip('/')
+        elif p in ('/guide', '/guide/'):
+            rel = 'docs/guide.html'
         elif p == '/favicon.ico':
             self.send_response(204); self.send_header('Content-Length', '0'); self.end_headers(); return
         else:
             return self.send_err(404, 'Not found')
         fp = os.path.realpath(os.path.join(BASE, rel))
         allowed = [os.path.join(BASE, 'index.html')] if rel == 'index.html' else None
-        ok = (fp in allowed) if allowed else any(fp.startswith(os.path.join(BASE, d) + os.sep) for d in ('css', 'js'))
+        ok = (fp in allowed) if allowed else any(fp.startswith(os.path.join(BASE, d) + os.sep) for d in ('css', 'js', 'docs'))
         if not ok or not os.path.isfile(fp):
             return self.send_err(404, 'Not found')
         data = open(fp, 'rb').read()

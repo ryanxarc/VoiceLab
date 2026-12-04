@@ -19,8 +19,10 @@ PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayName=Voicelab
 [Files]
 Source: "..\dist\voicelab.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
 Name: "{group}\Voicelab"; Filename: "{app}\voicelab.exe"
+Name: "{group}\Voicelab User Guide"; Filename: "{app}\docs\guide.html"
 Name: "{autodesktop}\Voicelab"; Filename: "{app}\voicelab.exe"; Tasks: desktopicon
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked

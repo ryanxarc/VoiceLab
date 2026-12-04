@@ -364,3 +364,6 @@ input[type=date]{padding:10px 12px;border-radius:12px;border:2px solid var(--lin
 .fig .fp{fill:var(--blue);stroke:none;opacity:.85}
 .fig .far{opacity:.55}
 .fig rect.ph{fill:var(--blue);stroke:none}
+
+.side .guide-link{display:block;margin:18px 12px 0;padding:10px 14px;border-radius:12px;color:var(--mute);font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border:2px solid transparent}
+.side .guide-link:hover,.side .guide-link:focus-visible{color:var(--ink);border-color:var(--line)}

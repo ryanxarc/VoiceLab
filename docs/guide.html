@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voicelab User Guide</title><style>
+:root{color-scheme:dark;--bg:#120f26;--card:#1d1840;--line:#3a3270;--ink:#f3f0ff;--mute:#a9a3d4;--blue:#5bcefa;--pink:#f5a9b8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:rgba(18,15,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:16px;align-items:center}
+.bar a{color:var(--blue);font-weight:700;text-decoration:none}.bar span{color:var(--mute);margin-left:auto;font-size:.9rem}
+main{max-width:880px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:2.2rem;margin:.2em 0 .4em;background:linear-gradient(90deg,var(--blue),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.6rem;margin:2.2em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}h3{font-size:1.2rem;margin:1.6em 0 .3em;color:var(--blue)}
+h1,h2,h3{line-height:1.25;scroll-margin-top:70px}
+p,li{color:#e4e0fa}a{color:var(--blue)}ul,ol{padding-left:1.4em}li{margin:.3em 0}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em;color:var(--pink)}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}hr+h2{border-top:0;margin-top:.6em}
+img{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block;margin:14px 0}
+figure{margin:14px 0}figure img{margin:0}figcaption{color:var(--mute);font-size:.85rem;margin-top:6px}
+.tw{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card);color:var(--blue)}
+strong{color:#fff}
+@media print{.bar{display:none}body{background:#fff;color:#000}p,li{color:#000}h1{color:#000;background:none}img{border-color:#999}}
+</style></head>
+<body><div class="bar"><a href="/">&larr; Back to Voicelab</a><span>User guide</span></div>
+<main>
+<h1 id="voicelab-user-guide">Voicelab User Guide</h1>
+<p>Voicelab is a private voice-training app for trans and questioning people. It listens to your voice through your microphone, shows you where your pitch and resonance land, gives you gentle practice paths and warm-ups, and adds an optional Body toolkit (movement cues, measurement tracking, a transition timeline and makeup practice). It also has a Sing section for finding your range and singing along with songs.</p>
+<p>Everything runs on your own computer. Your recordings, progress and notes are never uploaded anywhere.</p>
+<p><strong>Contents</strong></p>
+<ol><li><a href="#1-before-you-start">Before you start</a></li><li><a href="#2-a-quick-tour-of-the-screen">A quick tour of the screen</a></li><li><a href="#3-your-first-ten-minutes">Your first ten minutes</a></li><li><a href="#4-path-guided-lessons">Path: guided lessons</a></li><li><a href="#5-practice-live-feedback-and-recordings">Practice: live feedback and recordings</a></li><li><a href="#6-warm-ups">Warm-ups</a></li><li><a href="#7-sing-range-notes-songs-and-singers">Sing: range, notes, songs and singers</a></li><li><a href="#8-body-movement-tracking-timeline-and-makeup">Body: movement, tracking, timeline and makeup</a></li><li><a href="#9-profile-you-your-settings-and-your-badges">Profile: you, your settings and your badges</a></li><li><a href="#10-your-data-and-your-privacy">Your data and your privacy</a></li><li><a href="#11-updating-and-uninstalling">Updating and uninstalling</a></li><li><a href="#12-troubleshooting">Troubleshooting</a></li><li><a href="#13-glossary">Glossary</a></li><li><a href="#14-safety-and-limits">Safety and limits</a></li></ol>
+<hr>
+<h2 id="1-before-you-start">1. Before you start</h2>
+<h3 id="what-voicelab-can-and-cant-do">What Voicelab can and can't do</h3>
+<p>Voicelab <strong>measures</strong> two things from your voice:</p>
+<ul><li><strong>Pitch</strong>, how high or low your voice is, shown in hertz (Hz) and as a musical note.</li><li><strong>Resonance (estimate)</strong>, a rough measure of how bright and forward or dark and rounded your sound is, based on the shape of the space your voice moves through.</li></ul>
+<p>It does <strong>not</strong> judge your tone, your technique or whether you sound like a particular gender. A voice is more than pitch. Intonation, pacing, word choice, ease and confidence all matter, and Voicelab can only see some of that. Treat the numbers as a mirror, not a grade.</p>
+<h3 id="installing">Installing</h3>
+<p>Download the installer for your system from the project's Releases page.</p>
+<ul><li><strong>Windows:</strong> run <code>Voicelab-Setup-&lt;version&gt;.exe</code>. If Windows says "Windows protected your PC", choose <strong>More info</strong>, then <strong>Run anyway</strong> (the installer is unsigned, which is normal for small free projects). Start Voicelab from the Start menu.</li><li><strong>Linux:</strong> unpack <code>voicelab-&lt;version&gt;-linux-x64.tar.gz</code>, open a terminal in the new folder and run <code>./install.sh</code>. Then start Voicelab from your app menu, or type <code>voicelab</code>.</li></ul>
+<p>When Voicelab starts, a small black window opens. That window is the Voicelab server. <strong>Leave it open while you use the app</strong> and close it when you are done. Your browser then opens to <code>http://localhost:8742</code>, which is a page that lives only on your own computer.</p>
+<h3 id="allow-the-microphone">Allow the microphone</h3>
+<p>The first time you press <strong>Start listening</strong> your browser asks to use the microphone. Choose <strong>Allow</strong>. Voicelab only listens while you are on a screen that needs it, and the sound is processed on your computer.</p>
+<p>Use a quiet room. A headset or a mic close to your mouth gives the most reliable readings. If you use speakers while singing along to a song or a reference note, switch to headphones so the sound does not leak into the mic.</p>
+<hr>
+<h2 id="2-a-quick-tour-of-the-screen">2. A quick tour of the screen</h2>
+<figure><img src="img/01-path.png" alt="The Path screen" loading="lazy"><figcaption>The Path screen</figcaption></figure>
+<p><strong>Left sidebar.</strong> Six sections: <strong>Path</strong>, <strong>Practice</strong>, <strong>Sing</strong>, <strong>Warm-ups</strong>, <strong>Body</strong> and <strong>Profile</strong>.</p>
+<p><strong>Top bar.</strong> From left to right:</p>
+<ul><li>Your <strong>profile chip</strong> (click it to switch profile).</li><li>Your <strong>streak</strong>, the number of days in a row you have practiced.</li><li>Your <strong>XP</strong> (experience points) for lessons and warm-ups.</li><li>The <strong>daily goal ring</strong>, which fills as you earn your daily XP target.</li><li>A <strong>sound</strong> button that turns Voicelab's chimes and reference tones on and off.</li></ul>
+<p><strong>Colors you will see everywhere</strong></p>
+<div class="tw"><table><thead><tr><th>Color</th><th>Meaning</th></tr></thead><tbody><tr><td>Pink</td><td><strong>In your zone</strong>, the pitch range you chose as your target</td></tr><tr><td>White</td><td><strong>Gray area</strong>, just outside your zone</td></tr><tr><td>Blue</td><td><strong>Below your zone</strong></td></tr><tr><td>Red</td><td><strong>Above your zone</strong></td></tr></tbody></table></div>
+<hr>
+<h2 id="3-your-first-ten-minutes">3. Your first ten minutes</h2>
+<p>You do not have to do things in this order, but it works well.</p>
+<ol><li><strong>Open Profile</strong> and enter a name, pronouns (optional) and your <strong>voice goal</strong>. Voicelab adapts its tips to the goal you pick: feminine, androgynous, masculine or exploring.</li><li><strong>Check your target zone</strong> under Profile &gt; Settings. The presets are starting points. Pick the one closest to what you want, or type your own range in hertz.</li><li><strong>Set your baseline</strong> (about one minute). You say one sentence in your everyday voice and again in your brightest comfortable voice. Voicelab uses the difference to scale the resonance number to <em>your</em> voice. Without it, resonance is not calibrated and the number means less.</li><li><strong>Do the first Path lesson</strong>, Belly breathing. It is gentle and takes two minutes.</li><li>Go to <strong>Practice</strong>, press <strong>Start listening</strong>, press <strong>New sentence</strong> and read the sentence out loud. Watch where the glowing dot lands.</li><li>If something is tight or hurts, stop and rest. See <a href="#14-safety-and-limits">Safety and limits</a>.</li></ol>
+<hr>
+<h2 id="4-path-guided-lessons">4. Path: guided lessons</h2>
+<p>The Path is a short course in five units. Each unit builds on the one before.</p>
+<div class="tw"><table><thead><tr><th>Unit</th><th>Title</th><th>What it covers</th></tr></thead><tbody><tr><td>1</td><td>Wake up your voice</td><td>Breathing, lip trills, finding a comfortable hum, straw hums. Gentle starts, no pressure.</td></tr><tr><td>2</td><td>Find your zone</td><td>Touch the zone, matching notes, sirens, holding steady, gentle waves.</td></tr><tr><td>3</td><td>Stay there</td><td>Longer holds, easy phrases, counting aloud, going from held notes to words.</td></tr><tr><td>4</td><td>Brighter resonance</td><td>Forward buzz, bright vowels, bright phrases. Lighter and more forward sound.</td></tr><tr><td>5</td><td>Real talk</td><td>The Rainbow Passage, talking about your day, and a final challenge.</td></tr></tbody></table></div>
+<h3 id="lesson-types">Lesson types</h3>
+<ul><li><strong>Warm-up lessons</strong> walk you through an animated exercise (see <a href="#6-warm-ups">Warm-ups</a>).</li><li><strong>Hold lessons</strong> ask you to keep a steady sound in your zone for a number of seconds.</li><li><strong>Match lessons</strong> play a note and ask you to sing it back.</li><li><strong>Glide lessons</strong> show a ribbon on screen. Follow it up, down or in gentle waves with your voice, like a siren.</li><li><strong>Read lessons</strong> show a phrase or passage to read aloud while Voicelab watches your pitch and resonance.</li></ul>
+<figure><img src="img/15-lesson.png" alt="A lesson introduction" loading="lazy"><figcaption>A lesson introduction</figcaption></figure>
+<h3 id="stars-and-xp">Stars and XP</h3>
+<p>When you finish a lesson you earn up to <strong>three stars</strong> and XP. Your best star count for each lesson is kept. Repeating a lesson you already finished earns a smaller amount of XP, so you can practice as often as you like without chasing a number.</p>
+<p>Lessons unlock in order. If you want to jump around, turn on <strong>Unlock all lessons</strong> in Profile &gt; Settings.</p>
+<hr>
+<h2 id="5-practice-live-feedback-and-recordings">5. Practice: live feedback and recordings</h2>
+<figure><img src="img/02-practice.png" alt="The Practice screen with a recording and feedback" loading="lazy"><figcaption>The Practice screen with a recording and feedback</figcaption></figure>
+<p>Practice is where you check in on your voice any time.</p>
+<h3 id="start-listening">Start listening</h3>
+<p>Press <strong>Start listening</strong>. The scope in the middle shows your pitch over the last few seconds. The <strong>glowing dot</strong> is your voice right now and the trail behind it is where you just were. The shaded pink band is your zone.</p>
+<h3 id="the-three-readouts">The three readouts</h3>
+<ul><li><strong>Pitch</strong> shows your pitch in hertz and as a note (for example <code>185 Hz F#3</code>), plus a chip that says whether you are in your zone, in the gray area, below or above.</li><li><strong>Resonance (estimate)</strong> is a 0 to 100 gauge. A small marker shows your goal. Compare takes with each other rather than trusting the exact number.</li><li><strong>Mic level</strong> tells you whether Voicelab is hearing you. Use the <strong>Boost</strong> slider if you are quiet. It says "quiet" when the sound is too soft to measure.</li></ul>
+<h3 id="pitch-and-resonance-map">Pitch and resonance map</h3>
+<p>The map plots pitch (up and down) against resonance (left is darker, right is brighter). The pink box is where you want to land. It is a good way to see how the two work together.</p>
+<h3 id="the-sentence-generator">The sentence generator</h3>
+<p>Not sure what to say? The sentence card gives you something to read. Choose a mode:</p>
+<ul><li><strong>Everyday</strong>, ordinary phrases like ordering a coffee or greeting a friend.</li><li><strong>Bright sounds</strong>, sentences full of bright vowels for practicing forward resonance.</li><li><strong>Questions</strong>, to practice natural rising and falling intonation.</li><li><strong>Talk for 20 s</strong>, a prompt to speak freely for twenty seconds.</li></ul>
+<p>Press <strong>New sentence</strong> for another one.</p>
+<h3 id="quick-check">Quick check</h3>
+<p><strong>Quick check (10 s)</strong> listens for ten seconds while you say the sentence, then tells you how much of your voiced time landed in your zone and your average pitch. It is a fast way to check in without recording a full take.</p>
+<h3 id="recording-a-take">Recording a take</h3>
+<p>Press <strong>Record</strong> while you are listening, speak, then press <strong>Stop</strong>. A take must be at least one second long.</p>
+<p>For each take you get:</p>
+<ul><li><strong>In zone</strong>, the share of your voiced time inside your zone. Silence and pauses are not counted against you.</li><li><strong>Avg pitch</strong>, your average pitch while voicing.</li><li><strong>Longest hold</strong>, your longest unbroken stretch inside the zone.</li><li><strong>Avg resonance</strong>, a rough brightness score on your own scale.</li><li>A <strong>graph</strong> of the take. Click anywhere on it to jump around during playback.</li><li><strong>Play back</strong>, to hear yourself.</li></ul>
+<h3 id="coaching-tips">Coaching tips</h3>
+<p>After every take Voicelab turns the raw numbers into short, friendly suggestions. Examples: when you drifted lower toward the end of a sentence it suggests a small breath and re-aim before the next one. When your pitch stayed very flat it suggests letting it float a little. When your pitch crept up as you went it suggests that tension may be building and offers a loose-jaw reset.</p>
+<p>The tips are encouraging first and specific second. There are never more than four. <strong>Hover or tap a tip</strong> to see the numbers behind it. The tips are suggestions, not a score.</p>
+<h3 id="my-recordings">My recordings</h3>
+<p>Every take is saved automatically in <strong>My recordings</strong>, grouped by day. Each row shows the time, length and zone used. For each take you can:</p>
+<ul><li><strong>Play</strong> it back.</li><li>Open <strong>Feedback</strong> to get the coaching tips again for that take.</li><li><strong>Delete</strong> it. This removes the audio file too.</li></ul>
+<p>A small chart, <strong>Time in your zone, take by take</strong>, shows your trend. <strong>Clean up</strong> lets you delete everything older than 30 days or everything at once (you are asked to confirm).</p>
+<p>Takes are saved as plain WAV files, named by date and time, so you can open them in any audio program such as Audacity.</p>
+<hr>
+<h2 id="6-warm-ups">6. Warm-ups</h2>
+<figure><img src="img/07-warmups.png" alt="The warm-ups list" loading="lazy"><figcaption>The warm-ups list</figcaption></figure>
+<p>Eight short animated exercises, each one to two minutes:</p>
+<div class="tw"><table><thead><tr><th>Warm-up</th><th>What it is for</th></tr></thead><tbody><tr><td>Belly breathing</td><td>Easy, steady airflow so your throat can stay relaxed</td></tr><tr><td>Lip trills</td><td>Loose lips and flowing air that massage the vocal folds with almost no strain</td></tr><tr><td>Straw hums</td><td>One of the gentlest ways to warm up</td></tr><tr><td>Sirens and glides</td><td>Smooth glides that teach your voice to move through its range without breaks</td></tr><tr><td>Forward buzz</td><td>Feeling the buzz in your lips and face to train a bright, forward resonance</td></tr><tr><td>Gentle larynx lift</td><td>Finding a relaxed, slightly higher larynx position without force</td></tr><tr><td>Bright vowels</td><td>How tongue and lip shape change resonance</td></tr><tr><td>Jaw and neck release</td><td>A loose jaw and neck so every other exercise is easy</td></tr></tbody></table></div>
+<figure><img src="img/08-warmup-open.png" alt="An animated warm-up" loading="lazy"><figcaption>An animated warm-up</figcaption></figure>
+<p>Each warm-up shows an animated side view of the head and throat and walks you through the steps with a timer. Use <strong>Back</strong>, <strong>Pause</strong> and <strong>Next</strong> to go at your pace. Under the picture are buttons for <strong>Larynx, Vocal folds, Tongue, Soft palate, Lips</strong> and <strong>Breath support</strong>. Tap one to see what that part does and why it matters. Finishing a warm-up earns XP.</p>
+<p>If your throat hurts or your voice goes hoarse, stop and rest.</p>
+<hr>
+<h2 id="7-sing-range-notes-songs-and-singers">7. Sing: range, notes, songs and singers</h2>
+<p>The Sing section is for singing practice. It listens to your <strong>pitch only</strong>, so it cannot judge tone or technique. Stop if anything hurts or feels tight.</p>
+<h3 id="range">Range</h3>
+<figure><img src="img/03-sing-range.png" alt="The Range finder" loading="lazy"><figcaption>The Range finder</figcaption></figure>
+<p>Your <strong>range</strong> is the span of notes you can sing. Voicelab shows two kinds:</p>
+<ul><li><strong>Comfortable</strong> is the notes that feel easy and sustainable.</li><li><strong>Stretch</strong> is the outer edges you can reach but wouldn't live in.</li></ul>
+<p>To find them, press <strong>Find my comfortable range</strong>. Hum or sing on "ooh" or "mm" and slide or step down to your lowest easy note, then up to your highest easy note, holding each for about a second. Press <strong>Done</strong>. Then press <strong>Find my stretch range</strong> and go a little beyond, only as far as it feels safe. Voicelab ignores stray blips at the very ends.</p>
+<p>Your range is drawn on a piano keyboard. It grows with practice, so check it again in a few months. A range does not decide your voice type on its own.</p>
+<h3 id="notes">Notes</h3>
+<figure><img src="img/04-sing-notes.png" alt="The Notes trainer" loading="lazy"><figcaption>The Notes trainer</figcaption></figure>
+<p>An ear and voice trainer. Pick an <strong>exercise</strong>: One note, Major scale, Minor scale, Pentatonic or Arpeggio. Tap a key to choose your <strong>start note</strong>. Options:</p>
+<ul><li><strong>Any octave counts</strong>, so you can sing the note in whichever octave suits your voice.</li><li><strong>Play each note first</strong>, so you hear it before you sing it.</li></ul>
+<p>Press <strong>Start</strong>. Voicelab plays each target note, then listens for you to land on it, and moves to the next when you do. Use headphones so the reference tone does not leak into the mic (the mic pauses briefly while each tone plays).</p>
+<h3 id="songs">Songs</h3>
+<figure><img src="img/05-sing-songs.png" alt="Sing along with songs" loading="lazy"><figcaption>Sing along with songs</figcaption></figure>
+<p>Sing along with your own music:</p>
+<ol><li>Press <strong>Add a song</strong> and choose an audio file from your computer (mp3, m4a, wav, ogg, flac). It stays on your computer.</li><li>Open the song and start singing. A ribbon shows your voice's pitch over time while the song plays.</li><li>When you stop, Voicelab saves your take. It records your <strong>microphone</strong>, so wear headphones to keep the song out of your recording.</li></ol>
+<p>Singing takes are saved separately from talking recordings, in <strong>My singing takes</strong>, so your talking history stays clean. Each take shows stats such as:</p>
+<ul><li><strong>Range used</strong>, the lowest and highest notes you sang, ignoring a few stray blips.</li><li><strong>Steady</strong>, how much of your singing was on steady held notes.</li><li><strong>In comfy range</strong>, the share of your singing inside the comfortable range you saved.</li><li><strong>Vibrato</strong>, a regular gentle wave in pitch on held notes (4.5 to 7 waves per second is typical). "None" simply means no clear vibrato was found, which is fine.</li></ul>
+<p>Friendly coaching tips appear here too.</p>
+<h3 id="singers">Singers</h3>
+<figure><img src="img/06-sing-singers.png" alt="Compare your range with singers" loading="lazy"><figcaption>Compare your range with singers</figcaption></figure>
+<p>Compare your range with singers you like. Voicelab includes a few examples with sources. The ranges are <strong>rough, published approximations</strong> of notes people have sung. They are not exact limits, and they vary by source and by studio versus live.</p>
+<ul><li>Select a singer to see their range as a bar over the piano keyboard. Run the Range finder first and your own range is drawn there too, so you can see how they line up.</li><li>Add your own photo to a card with <strong>Add my own photo</strong>. Voicelab never downloads photos of people for you.</li><li><strong>Look up a singer</strong> searches Wikipedia for a name you type. It reads back any voice type or note range the article states. <strong>This sends only the name you typed to Wikipedia.</strong> Many articles do not give exact notes. When an article names a voice type but no range, Voicelab fills in the typical range for that voice type (for example, F3 to F5 for a contralto) and labels it clearly as the guideline, not that singer's own range.</li><li><strong>Add a singer</strong> lets you enter a name and a low and high note yourself.</li></ul>
+<hr>
+<h2 id="8-body-movement-tracking-timeline-and-makeup">8. Body: movement, tracking, timeline and makeup</h2>
+<figure><img src="img/09-body-move.png" alt="The Body screen" loading="lazy"><figcaption>The Body screen</figcaption></figure>
+<p>Body is an <strong>optional</strong> toolkit. Take what helps, skip what does not, and go at your own pace. Everything is a suggestion, never a rulebook, and everything stays on your computer.</p>
+<p>It has four tabs: <strong>Move</strong>, <strong>Track</strong>, <strong>Timeline</strong> and <strong>Makeup</strong>.</p>
+<h3 id="move">Move</h3>
+<p>Posture and movement cues, each shown as an animated figure.</p>
+<p><strong>The cues:</strong></p>
+<ol><li>Head on a string</li><li>Shoulders down and easy</li><li>Upper arms in</li><li>Walking: let your hips move</li><li>One foot in front of the other</li><li>Walking: shorter stride, soft knees</li><li>Sitting</li><li>Sitting down and standing up</li><li>Turning around</li><li>Standing with an easy weight shift</li><li>Gestures: elbow leads</li><li>Phone at chest height</li><li>Face: soft and open</li></ol>
+<figure><img src="img/13-body-cue.png" alt="A movement cue showing the &quot;try this&quot; pose" loading="lazy"><figcaption>A movement cue showing the &quot;try this&quot; pose</figcaption></figure>
+<p><strong>How the animation works.</strong> Each cue shows the <strong>common habit</strong> and the <strong>try this</strong> version side by side in time.</p>
+<ul><li><strong>Animate</strong> loops between the common habit and the try-this version.</li><li><strong>Habit</strong> pauses on the common habit so you can look closely.</li><li><strong>Try this</strong> pauses on the corrected version.</li></ul>
+<p>Beside the figure you get a short explanation and a few steps. Press <strong>Work on this</strong> to mark a cue you are focusing on.</p>
+<p><strong>Reminders.</strong> Turn on <strong>Posture nudges</strong> and Voicelab shows a small banner (and a notification if you allow it) while it is open, every 10 to 90 minutes as you choose. It rotates through the cues you marked "working on". If you have not marked any, it rotates through all of them. <strong>Try one now</strong> shows one right away.</p>
+<p><strong>Mirror mode.</strong> <strong>Open mirror</strong> turns your camera into a mirror with optional guide lines: a <strong>center line</strong>, a <strong>shoulder level</strong> line and a <strong>head line</strong>. Nothing is recorded or saved.</p>
+<p><strong>Everyday moments.</strong> Quick tips for common situations: waiting in line, at your desk, walking into a room, getting out of a car, picking something up, texting, carrying a bag and talking with friends.</p>
+<h3 id="track">Track</h3>
+<figure><img src="img/10-body-track.png" alt="Track measurements" loading="lazy"><figcaption>Track measurements</figcaption></figure>
+<p>Track whatever interests you and skip the rest.</p>
+<ul><li>Switch units between <strong>kg / cm</strong> and <strong>lb / in</strong> at the top.</li><li><strong>Log measurements</strong>: pick a date and fill in any of weight, bust (fullest), underbust, waist, hips, shoulders, thigh and upper arm. Leave any box empty. Measure at a similar time of day.</li><li><strong>Overview</strong> cards show your latest value, the change since your first entry and a tiny trend line. Tap a card to see its chart.</li><li>Set a <strong>goal</strong> for any measurement. The chart shows a dashed goal line and how far along you are.</li><li><strong>Waist to hip ratio</strong>, <strong>bust minus underbust</strong> and a <strong>rough bra size</strong> are calculated for you. The bra size is only a starting estimate. Fit varies a lot between brands, so a professional fitting is the best guide.</li><li><strong>History</strong> lists every entry. Tap the x to delete one.</li></ul>
+<p>Further down you can also log <strong>clothing sizes</strong> over time (bra, top, dress, jeans or pants, skirt, underwear, shoes, other) with how each one fit and a note, and keep a <strong>hair removal log</strong> by area and method (laser, electrolysis, shaving, waxing or other).</p>
+<h3 id="timeline">Timeline</h3>
+<figure><img src="img/11-body-timeline.png" alt="The transition timeline" loading="lazy"><figcaption>The transition timeline</figcaption></figure>
+<p>An orientation tool for what the research says is typical over time on hormone therapy.</p>
+<ol><li>Enter your <strong>start date</strong> (this is for orientation only; Voicelab does not track medication or doses).</li><li><strong>What the averages say</strong> shows bars for changes such as breast growth, fat redistribution, softer skin, muscle changes, body and facial hair, scalp hair loss and others. Each bar has <strong>Starts</strong>, <strong>Building</strong> and <strong>Biggest effect</strong> phases, and a gold <strong>You</strong> marker shows where you are in time. Tap the (i) next to a row for notes.</li><li><strong>Your numbers since you started tracking</strong> summarizes your own Track data.</li><li><strong>Milestones</strong> is your own log of things worth remembering. Voicelab also adds automatic milestones, such as your first measurements, first hair removal session and first makeup look.</li><li><strong>Sources</strong> lists the clinical references behind the averages.</li></ol>
+<p>These are averages from clinical observation. Real people range from much faster to much slower, or end up somewhere different. Genetics, age, hormone levels and how you started all matter. Hormones do not change your bone structure or height, and they do not raise your voice pitch, which is where Practice comes in.</p>
+<h3 id="makeup">Makeup</h3>
+<figure><img src="img/12-body-makeup.png" alt="Makeup practice" loading="lazy"><figcaption>Makeup practice</figcaption></figure>
+<ul><li>An animated <strong>step-by-step face guide</strong> (nine steps from prep to finishing) with tools, a tip and a common slip for each step. Use <strong>Play</strong>, <strong>Back</strong> and <strong>Next</strong>.</li><li><strong>Skin notes</strong> to record skin depth, undertone, skin type and any notes (allergies, shades that worked).</li><li><strong>Starter routines</strong>: Five minute, Everyday and Night out.</li><li><strong>Product shelf</strong> to track your products by category.</li><li><strong>Looks log</strong>: log how long each look took, how it felt (1 to 5) and what worked. A chart shows whether you are getting faster.</li></ul>
+<hr>
+<h2 id="9-profile-you-your-settings-and-your-badges">9. Profile: you, your settings and your badges</h2>
+<figure><img src="img/14-me.png" alt="The Profile screen" loading="lazy"><figcaption>The Profile screen</figcaption></figure>
+<h3 id="about-you">About you</h3>
+<p>Name, pronouns, <strong>voice goal</strong>, a color and free-form <strong>notes</strong> (goals, what your coach said, how today went). These save automatically. Voicelab's tips use your voice goal to word advice for you.</p>
+<h3 id="voice-baseline">Voice baseline</h3>
+<figure><img src="img/17-baseline.png" alt="Setting your baseline" loading="lazy"><figcaption>Setting your baseline</figcaption></figure>
+<p>A one-minute setup that scales the resonance number to your own voice. You say the same sentence twice: first in your everyday voice, then in your brightest (or, for a masculine goal, deepest and roundest) comfortable voice. After that, <strong>0 is your everyday voice and 100 is your goal voice.</strong> Redo it any time.</p>
+<h3 id="progress-and-badges">Progress and badges</h3>
+<p>Cards show your total XP, current streak, best streak, lessons completed and total voice time. <strong>Badges</strong> are earned for milestones such as your first note, three stars on a lesson, a three-day streak and finishing units.</p>
+<h3 id="theme">Theme</h3>
+<p>Choose a color theme: Pride Night, Midnight Ocean, Forest or Warm Ember.</p>
+<h3 id="settings">Settings</h3>
+<ul><li><strong>Target zone</strong>, with presets (<strong>Feminine</strong>, <strong>Soft feminine</strong>, <strong>Androgynous</strong>, <strong>Masculine</strong>) or your own low and high in hertz. These are starting points. Many people aim somewhere around 165 to 255 Hz for a feminine sound, but pitch is only part of the picture.</li><li><strong>Resonance goal</strong> slider.</li><li><strong>Mic sensitivity</strong>. Lower picks up quieter sounds.</li><li><strong>Daily XP goal</strong>.</li><li><strong>Unlock all lessons</strong>.</li><li><strong>Reset all progress</strong>. This clears XP, streaks, awards and lesson progress. Your recordings are kept.</li></ul>
+<h3 id="multiple-profiles">Multiple profiles</h3>
+<figure><img src="img/16-profiles.png" alt="Switching profiles" loading="lazy"><figcaption>Switching profiles</figcaption></figure>
+<p>Click your profile chip (or <strong>Switch, add or delete profiles</strong>) to add people. Each profile has its own progress, awards, settings, baseline, body data and recordings, so a household or a coach and client can share one computer without mixing anything up. Deleting a profile removes its data.</p>
+<h3 id="support">Support</h3>
+<p>At the bottom of the Profile and Body screens is a card for <strong>Trans Lifeline</strong>, a peer support line run by trans people for trans and questioning people. You can call even if it isn't a crisis. It is anonymous and confidential. Hours can change, so check their site. If you are in immediate danger, call your local emergency number.</p>
+<hr>
+<h2 id="10-your-data-and-your-privacy">10. Your data and your privacy</h2>
+<p><strong>Your data stays on your computer.</strong> Recordings, progress, measurements, notes and photos are stored locally and are never uploaded.</p>
+<p><strong>Where it lives</strong></p>
+<div class="tw"><table><thead><tr><th>System</th><th>Folder</th></tr></thead><tbody><tr><td>Windows (installer)</td><td><code>%APPDATA%\Voicelab</code></td></tr><tr><td>Linux (installer)</td><td><code>~/.local/share/Voicelab</code></td></tr><tr><td>Running from source</td><td>The folder you started Voicelab from</td></tr></tbody></table></div>
+<p>Inside that folder:</p>
+<ul><li><code>data/voicelab.db</code>, your progress, settings, body tracking and notes (a SQLite database).</li><li><code>recordings/</code>, one WAV file per take.</li><li><code>tracks/</code>, songs you added to sing along with.</li><li><code>data/photos/</code>, photos you attached to singer cards.</li></ul>
+<p><strong>Back up</strong> by copying that whole folder. <strong>To move to a new computer,</strong> install Voicelab there and copy the folder over.</p>
+<p><strong>What touches the internet.</strong> Voicelab never uploads your recordings or data. Only two things reach the network:</p>
+<ol><li><strong>Singer lookup</strong> sends the name you typed to Wikipedia, and nothing else.</li><li>The page loads its <strong>fonts</strong> from Google Fonts when you are online. If you are offline it falls back to your system fonts.</li></ol>
+<p>The Voicelab server only accepts connections from your own computer, so nothing on your network can reach it.</p>
+<hr>
+<h2 id="11-updating-and-uninstalling">11. Updating and uninstalling</h2>
+<p><strong>Updating:</strong> download the newer installer and run it over the old version. Your data folder is left alone, so your recordings, profiles and settings are kept.</p>
+<p><strong>Uninstalling:</strong></p>
+<ul><li><strong>Windows:</strong> use Settings &gt; Apps, or the Start menu entry. Your data folder is <strong>not</strong> deleted. Remove <code>%APPDATA%\Voicelab</code> yourself if you want it gone.</li><li><strong>Linux:</strong> run <code>./uninstall.sh</code> from the download folder. Your data in <code>~/.local/share/Voicelab</code> is kept.</li></ul>
+<hr>
+<h2 id="12-troubleshooting">12. Troubleshooting</h2>
+<p><strong>The page does not open.</strong> Make sure the Voicelab window (the black server window) is still open, then go to <code>http://localhost:8742</code> in your browser.</p>
+<p><strong>"Port in use".</strong> Another program is using port 8742. Start Voicelab with the <code>VOICELAB_PORT</code> setting, for example <code>VOICELAB_PORT=9000</code>, and open that port instead.</p>
+<p><strong>"Voicelab can't reach its local server".</strong> The server window has been closed. Start Voicelab again. Progress and recordings are not saved while it is not running.</p>
+<p><strong>The mic says "quiet" or I see no pitch.</strong> Check that the right input device is selected in your system sound settings and is not muted. Check the browser's address-bar permission icon allows the microphone. Raise <strong>Boost</strong> under Mic level, or lower <strong>Mic sensitivity</strong> in Profile &gt; Settings. Move closer to the mic.</p>
+<p><strong>My pitch jumps around.</strong> Background noise, a fan or music can confuse pitch detection. Use a quiet room and a closer mic. In Practice, the coach counts sudden jumps and tells you if they might be noise.</p>
+<p><strong>I hear an echo or the tone is picked up while singing.</strong> Use headphones for Notes and Songs.</p>
+<p><strong>The camera mirror will not open.</strong> Allow the camera for this site in your browser. Close any other app that is using the camera.</p>
+<p><strong>Windows shows "Windows protected your PC".</strong> Choose <strong>More info</strong>, then <strong>Run anyway</strong>. The installer is unsigned. This is expected.</p>
+<p><strong>I lost my progress.</strong> Check that you are on the same profile (top-left chip) and that you are running the same data folder as before.</p>
+<hr>
+<h2 id="13-glossary">13. Glossary</h2>
+<ul><li><strong>Hertz (Hz):</strong> how many times per second the vocal folds vibrate. Higher number, higher pitch.</li><li><strong>Pitch:</strong> how high or low a sound is. Shown in Hz and as a note name like A3.</li><li><strong>Note names:</strong> a letter and an octave number. Middle C is C4. Higher numbers are higher notes.</li><li><strong>Semitone:</strong> the distance between neighboring piano keys. Twelve semitones make an octave.</li><li><strong>Zone:</strong> your target pitch range, shaded pink on the scope.</li><li><strong>Resonance:</strong> the brightness or darkness of a voice, set mostly by the shape and size of the space above the vocal folds (throat, mouth, lips). Voicelab estimates it from the voice's formants.</li><li><strong>Formant:</strong> a peak of energy in the sound that is shaped by your mouth and throat. They give vowels their character.</li><li><strong>Baseline:</strong> your recorded everyday and goal voices, used to scale the resonance number to you.</li><li><strong>Larynx:</strong> the voice box that holds the vocal folds.</li><li><strong>Vocal folds:</strong> the two small folds that vibrate to make sound.</li><li><strong>Soft palate:</strong> the soft back of the roof of the mouth.</li><li><strong>Intonation:</strong> how your pitch rises and falls across words and sentences.</li><li><strong>Vibrato:</strong> a regular, gentle wave in pitch on a held note.</li><li><strong>Range:</strong> the span of notes you can sing. <strong>Comfortable</strong> is the easy part. <strong>Stretch</strong> is the outer edge.</li><li><strong>XP:</strong> experience points for finishing lessons and warm-ups.</li></ul>
+<hr>
+<h2 id="14-safety-and-limits">14. Safety and limits</h2>
+<ul><li>Voicelab is a practice tool, not medical, speech-therapy or mental health care. For hormone therapy, medication or voice problems, talk to a qualified clinician. A speech-language pathologist with experience in trans voice can help with technique.</li><li><strong>Keep everything easy.</strong> If your throat hurts, your voice goes hoarse, or anything feels strained, stop and rest. Pushing harder does not make progress faster.</li><li>Resonance is a rough estimate. Compare takes with each other rather than chasing an exact number.</li><li>Pitch detection can be thrown off by noise, a poor mic or very quiet speech.</li><li>Averages on the Timeline and ranges for singers are <strong>orientation, not predictions</strong>.</li><li>If you are struggling, you do not have to do it alone. <strong>Trans Lifeline</strong> (US 877-565-8860, Canada 877-330-6366, or translifeline.org) is run by trans people for trans and questioning people, and <strong>988</strong> is the US crisis line.</li></ul>
+</main></body></html>

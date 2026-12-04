@@ -17,7 +17,7 @@ jobs:
       - run: pip install pyinstaller
       - name: Build voicelab.exe
         shell: pwsh
-        run: pyinstaller --onefile --name voicelab --add-data "index.html;." --add-data "js;js" --add-data "css;css" server.py
+        run: pyinstaller --onefile --name voicelab --add-data "index.html;." --add-data "js;js" --add-data "css;css" --add-data "docs;docs" server.py
       - name: Build installer
         shell: pwsh
         run: |
@@ -34,7 +34,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install pyinstaller
       - name: Build binary
-        run: pyinstaller --onefile --name voicelab --add-data "index.html:." --add-data "js:js" --add-data "css:css" server.py
+        run: pyinstaller --onefile --name voicelab --add-data "index.html:." --add-data "js:js" --add-data "css:css" --add-data "docs:docs" server.py
       - name: Package tarball
         run: |
           v="${GITHUB_REF_NAME#v}"
@@ -42,6 +42,7 @@ jobs:
           mkdir "$d"
           cp dist/voicelab "$d/"
           cp installer/install.sh installer/uninstall.sh installer/voicelab.desktop "$d/"
+          cp -r docs "$d/docs"
           chmod +x "$d/voicelab" "$d/install.sh" "$d/uninstall.sh"
           tar czf "$d.tar.gz" "$d"
       - uses: actions/upload-artifact@v4
