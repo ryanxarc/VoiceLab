@@ -9,3 +9,9 @@ __pycache__/
 
 tracks/*
 !tracks/.gitkeep
+
+# build output
+build/
+dist/
+*.spec
+installer/Output/

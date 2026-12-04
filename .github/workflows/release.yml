@@ -1,0 +1,59 @@
+name: release
+# Push a tag like v1.0.0 and this builds the Windows installer and the Linux download,
+# then attaches both to a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyinstaller
+      - name: Build voicelab.exe
+        shell: pwsh
+        run: pyinstaller --onefile --name voicelab --add-data "index.html;." --add-data "js;js" --add-data "css;css" server.py
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $v = "${{ github.ref_name }}".TrimStart('v'); if (-not $v -or $v -eq 'main') { $v = '0.0.0' }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer\voicelab.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: installer/Output/*.exe }
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyinstaller
+      - name: Build binary
+        run: pyinstaller --onefile --name voicelab --add-data "index.html:." --add-data "js:js" --add-data "css:css" server.py
+      - name: Package tarball
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          d="voicelab-$v-linux-x64"
+          mkdir "$d"
+          cp dist/voicelab "$d/"
+          cp installer/install.sh installer/uninstall.sh installer/voicelab.desktop "$d/"
+          chmod +x "$d/voicelab" "$d/install.sh" "$d/uninstall.sh"
+          tar czf "$d.tar.gz" "$d"
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: voicelab-*.tar.gz }
+  release:
+    needs: [windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

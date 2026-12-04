@@ -8,11 +8,33 @@ from datetime import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-REC = os.path.join(BASE, 'recordings')
-DATA = os.path.join(BASE, 'data')
+FROZEN = bool(getattr(sys, 'frozen', False))
+# BASE holds the app files (index.html, css, js). When packaged with PyInstaller they live in a temp folder.
+BASE = os.path.realpath(getattr(sys, '_MEIPASS', None) or os.path.dirname(os.path.abspath(__file__)))
+
+
+def user_home():
+    """Where your private data lives. From source it stays next to server.py (as before).
+    In a packaged app it goes in your user folder, so it survives updates and works in Program Files."""
+    env = os.environ.get('VOICELAB_HOME')
+    if env:
+        return os.path.abspath(env)
+    if not FROZEN:
+        return BASE
+    if sys.platform.startswith('win'):
+        root = os.environ.get('APPDATA') or os.path.expanduser('~')
+    elif sys.platform == 'darwin':
+        root = os.path.expanduser('~/Library/Application Support')
+    else:
+        root = os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share')
+    return os.path.join(root, 'Voicelab')
+
+
+HOME = user_home()
+REC = os.path.join(HOME, 'recordings')
+DATA = os.path.join(HOME, 'data')
 DBP = os.path.join(DATA, 'voicelab.db')
-TRACKS = os.path.join(BASE, 'tracks')
+TRACKS = os.path.join(HOME, 'tracks')
 PHOTOS = os.path.join(DATA, 'photos')
 HOST = '127.0.0.1'
 PORT = int(os.environ.get('VOICELAB_PORT', '8742'))
@@ -594,14 +616,33 @@ class H(BaseHTTPRequestHandler):
         raise ApiError(404, 'Unknown endpoint')
 
 
+def already_running():
+    try:
+        with urllib.request.urlopen(f'http://127.0.0.1:{PORT}/api/state', timeout=2) as r:
+            return b'recordings_dir' in r.read()
+    except Exception:
+        return False
+
+
 def main():
+    import threading, webbrowser
+    open_browser = FROZEN or '--open' in sys.argv
+    url = f'http://localhost:{PORT}'
+    if open_browser and already_running():
+        webbrowser.open(url)
+        return
     init()
     try:
         srv = ThreadingHTTPServer((HOST, PORT), H)
     except OSError as e:
         print(f'Cannot listen on {HOST}:{PORT}: {e}', file=sys.stderr)
         sys.exit(1)
-    print(f'Voicelab running at http://localhost:{PORT}  (recordings: {REC})', flush=True)
+    if sys.stdout is not None:
+        print(f'Voicelab running at {url}  (your data: {HOME})', flush=True)
+        if FROZEN:
+            print('Leave this window open while you use Voicelab. Close it to stop.', flush=True)
+    if open_browser:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

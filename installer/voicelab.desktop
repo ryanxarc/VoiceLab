@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Voicelab
+Comment=Voice training, locally on your computer
+Exec=voicelab
+Terminal=true
+Categories=Audio;Education;

@@ -74,3 +74,17 @@ Body settings (units, HRT start date, reminders, skin notes, product shelf, skil
 
 - **Body > Move** now has 13 animated cues, including walking (hips, one foot in front of the other from above, shorter stride with soft knees), sitting down and standing up, turning around, and phone at chest height. *Animate* loops between the common habit and the try-this version; *Habit* and *Try this* pause on each one.
 - **Sing > Singers > Look up**: when a Wikipedia article names a voice type but no note range, the Low/High boxes start at the typical range for that voice type (soprano C4-C6, mezzo-soprano A3-A5, contralto F3-F5, countertenor E3-E5, tenor C3-C5, baritone A2-A4, bass E2-E4, from Wikipedia's "Vocal range" and "Voice type" articles). It is labelled as a guideline, not the singer's own range, and is saved that way.
+
+## Publishing downloads on GitHub
+
+1. Put the project in a GitHub repo (your private data is already git-ignored).
+2. Tag a version and push it:
+   ```
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+3. `.github/workflows/release.yml` builds `Voicelab-Setup-1.0.0.exe` (Windows installer, via PyInstaller + Inno Setup) and `voicelab-1.0.0-linux-x64.tar.gz` (binary + `install.sh`), and attaches both to a Release. You can also run it by hand from the Actions tab to test the build.
+
+Packaged builds keep your data in `%APPDATA%\Voicelab` (Windows) or `~/.local/share/Voicelab` (Linux), so updates and uninstalls never touch your recordings. Set `VOICELAB_HOME` to put it somewhere else. From source nothing changes: `start.sh` on Linux, `start.bat` on Windows (needs Python).
+
+Windows will show a "Windows protected your PC" warning for an unsigned installer: click *More info*, then *Run anyway*. Removing the warning needs a paid code-signing certificate.
